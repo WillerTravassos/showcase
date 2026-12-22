@@ -207,8 +207,8 @@ CNAME to an acme-dns instance (cert-manager supports acme-dns natively).
 - Argo CD (`homelab/deployments/argocd`) with the root app in `homelab/argocd/`, adopting
   Cilium.
 - Cilium LB-IPAM pool and L2 announcements for a small LAN range.
-- Gateway API CRDs (`deployments/gateway-api/overlays/prod`); two Gateways, `internal`
-  and `public`, each on its own address.
+- Gateway API CRDs (`deployments/gateway-api/overlays/prod`) and the `internal` Gateway
+  on its own address; the `public` Gateway arrives in step 12.
 - cert-manager (`deployments/cert-manager/overlays/prod`) with Let's Encrypt staging then
   production, DNS-01 wildcard certificates for `*.int` and `*.demo`.
 - A local-path storage class on an SSD user volume for small state until step 7.
@@ -222,7 +222,7 @@ CNAME to an acme-dns instance (cert-manager supports acme-dns natively).
 - `https://argocd.int.<domain>` answers from the LAN with a valid Let's Encrypt
   certificate.
 - Deleting an Argo CD managed resource brings it back on its own.
-- The public gateway is not reachable from the internet (no port forward yet).
+- Nothing in the cluster is reachable from the internet (no port forward yet).
 
 **Fallbacks**: none planned.
 
@@ -239,9 +239,9 @@ CNAME to an acme-dns instance (cert-manager supports acme-dns natively).
   TLS passthrough listener and HTTPS listeners on the same port as conflicted and drops
   them (cilium/cilium#48269 and #47590; still reported on Cilium 1.20.5 in December 2026).
 - Dynamic DNS job that keeps the deSEC record on the current home IP.
-- Giga Hub port forwards: TCP 443 to the public gateway address, and one other TCP port
-  (for example 8443) to the headscale address. **No UDP port for online-pong yet: pong is
-  not ready for release.** Add it when pong ships.
+- Giga Hub port forward: one TCP port (for example 8443) to the headscale address. TCP 443
+  stays closed until step 12 has a demo to serve. **No UDP port for online-pong yet: pong
+  is not ready for release.** Add it when pong ships.
 - Talos `tailscale` extension in the Image Factory schematic, configured by an
   `ExtensionServiceConfig` with `TS_AUTHKEY`, `TS_EXTRA_ARGS=--login-server=https://hs.<domain>:<port>`
   and `TS_ROUTES` (the LoadBalancer range as a subnet route).
@@ -252,7 +252,7 @@ CNAME to an acme-dns instance (cert-manager supports acme-dns natively).
 **Acceptance checks**
 - From a phone hotspot, the workstation runs `talosctl version` and `kubectl get nodes`
   over the tailnet.
-- An external port scan of the home IP shows only TCP 443 and the headscale port.
+- An external port scan of the home IP shows only the headscale port.
 - A household test user cannot reach the Talos API or the Kubernetes API.
 
 **Verify in this ticket**: the Giga Hub can forward an external port to a different
@@ -442,8 +442,10 @@ to CPU also lifts the Talos 1.14 pin.
   follow-up on versions).
 - The workflow opens an auto-merging PR that sets the new tag in
   `<project>/deployments/<service>/overlays/prod`; Argo CD syncs it.
-- clinic-scheduler served at `*.demo.<domain>` through the public gateway; online-pong
-  stays off the public gateway until it is ready for release.
+- The public gateway on its own LoadBalancer address, and the Giga Hub forward of TCP 443
+  to it (opened here, not in step 5, so 443 stays closed until there is something to
+  serve). clinic-scheduler served at `*.demo.<domain>`; online-pong stays off the public
+  gateway until it is ready for release.
 
 **Acceptance checks**
 - A change under `clinic-scheduler/` builds only clinic-scheduler, publishes an attested
@@ -456,6 +458,8 @@ to CPU also lifts the Talos 1.14 pin.
 **Vault**: `Knowledge/Homelab - Delivery pipeline`.
 
 ### 13. Multi-node drill
+
+Can start as soon as step 3 is done; it needs only the Talos machine configuration.
 
 **Goal**: practise the cluster administration a single node cannot exercise.
 
@@ -498,6 +502,12 @@ Ideas kept in the vault (`Ideas/Homelab - *`), not scheduled:
 - JetKVM or PiKVM for remote console and power.
 - A router of our own behind the Giga Hub for LAN-wide ad blocking.
 - online-pong public UDP port when pong is ready for release.
+
+## Tickets
+
+Steps are published as GitHub issues labelled `homelab` and `homelab-epic-1` to
+`homelab-epic-5`; large steps are split into several issues. The issues carry the
+blocking order.
 
 ## Open questions
 
