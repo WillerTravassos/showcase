@@ -15,8 +15,11 @@ import (
 // Language is a portal language, named by the label its switch shows in that language.
 type Language string
 
-// French is the portal's French language.
-const French Language = "Français"
+// The portal languages.
+const (
+	English Language = "English"
+	French  Language = "Français"
+)
 
 // Patient is one patient's session on the patient portal, keeping their preferences
 // from one page to the next.
@@ -95,6 +98,35 @@ func (p *Patient) SwitchLanguageTo(ctx context.Context, language Language) (*Loc
 	p.page = page
 
 	return localized(page), nil
+}
+
+// ReadIn puts the page the patient is on in the language, using the language switch when
+// the page is not in English, the language the portal starts in.
+func (p *PatientOnDevice) ReadIn(language Language) error {
+	if language == English {
+		return nil
+	}
+
+	pressed, err := p.session.Press(string(language))
+	if err != nil {
+		return fmt.Errorf("read the page in %s: %w", language, err)
+	}
+
+	if !pressed {
+		return fmt.Errorf("read the page in %s: the page offers no switch to it", language)
+	}
+
+	// A page offers only the other language, so a French page offers English.
+	switchBack, err := p.only("button[name=lang]")
+	if err != nil {
+		return fmt.Errorf("read the page in %s: %w", language, err)
+	}
+
+	if switchBack.Text != string(English) {
+		return fmt.Errorf("read the page in %s: the page still offers %s", language, switchBack.Text)
+	}
+
+	return nil
 }
 
 // localized reads the language and heading of page.

@@ -59,7 +59,7 @@ func TestHomeShowsTheApplicationVersion(t *testing.T) {
 
 	body := homeBody(t, map[string]string{"Cookie": "lang=fr"})
 
-	assert.Contains(t, body, "<footer><p>Version 1.2.3</p></footer>")
+	assert.Contains(t, body, "Version 1.2.3</p></footer>")
 }
 
 func TestEveryResponseForbidsFramingAndSniffing(t *testing.T) {

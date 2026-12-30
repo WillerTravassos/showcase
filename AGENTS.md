@@ -49,7 +49,8 @@ Load the matching standard before writing or reviewing code in that language:
 - **Recording a decision** (costly to reverse, or chosen between real alternatives):
   `docs/workflow/adr.md`.
 - One ticket per branch, named `<project>/<issue-number>-<slug>`, and one pull request per
-  ticket. Ask before pushing, opening a pull request, or creating a GitHub issue.
+  ticket. The user pushes every branch and opens every pull request; agents provide the
+  title and description. Ask before creating a GitHub issue.
 
 ## Testing
 
@@ -105,6 +106,10 @@ Applies to comments, docs, commit messages, tickets, and pull requests:
   dash character never appears.
 
 ## Commit messages
+
+The user makes every commit. Agents never run `git commit` or stage files: show the
+proposed title, body, and files for each commit, then leave the changes in the working
+tree.
 
 Three parts, in order:
 

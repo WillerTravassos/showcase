@@ -23,6 +23,21 @@
   --color-border: light-dark(#64748b, #64748b);
 }
 
+/* Page heading and touch target size of the calm layout (ADR 0019), so no page sets its
+   own. */
+@layer base {
+  h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* The server sets data-theme from the patient's theme cookie, so the picked theme shows
    on first paint. Form controls and scrollbars follow the same scheme. */
 :root {

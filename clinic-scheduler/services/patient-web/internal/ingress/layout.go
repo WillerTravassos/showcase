@@ -11,6 +11,11 @@ import (
 
 // layoutView localizes the layout of the page r asked for, titled title.
 func (h *Handler) layoutView(r *http.Request, localizer *i18n.Localizer, title string) (components.LayoutView, error) {
+	portalName, err := localizer.Localize(&i18n.LocalizeConfig{MessageID: "PortalName"})
+	if err != nil {
+		return components.LayoutView{}, fmt.Errorf("localize PortalName: %w", err)
+	}
+
 	switchLabel, tag, err := localizer.LocalizeWithTag(&i18n.LocalizeConfig{MessageID: "SwitchLanguage"})
 	if err != nil {
 		return components.LayoutView{}, fmt.Errorf("localize SwitchLanguage: %w", err)
@@ -34,9 +39,10 @@ func (h *Handler) layoutView(r *http.Request, localizer *i18n.Localizer, title s
 	lang := tag.String()
 
 	return components.LayoutView{
-		Lang:  lang,
-		Theme: theme,
-		Title: title,
+		Lang:       lang,
+		Theme:      theme,
+		PortalName: portalName,
+		Title:      title,
 		LanguageSwitch: components.LanguageSwitchView{
 			Lang:   otherLanguage(lang),
 			Label:  switchLabel,

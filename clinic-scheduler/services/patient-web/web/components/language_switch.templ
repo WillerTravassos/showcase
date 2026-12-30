@@ -14,6 +14,12 @@ type LanguageSwitchView struct {
 templ LanguageSwitch(v LanguageSwitchView) {
 	<form method="post" action="/preferences">
 		<input type="hidden" name="return" value={ v.Return }/>
-		<button type="submit" name="lang" value={ v.Lang } lang={ v.Lang }>{ v.Label }</button>
+		<button
+			class="rounded-xl border border-border px-3 py-2 text-sm"
+			type="submit"
+			name="lang"
+			value={ v.Lang }
+			lang={ v.Lang }
+		>{ v.Label }</button>
 	</form>
 }
