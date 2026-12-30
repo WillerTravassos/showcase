@@ -2,9 +2,11 @@ package lifecycle_test
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net"
 	"net/http"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -23,7 +25,7 @@ type running struct {
 }
 
 // start runs handler under [lifecycle.Run] on loopback listeners until stop is called.
-func start(t *testing.T, handler http.Handler) *running {
+func start(t *testing.T, handler http.Handler, checks ...lifecycle.Check) *running {
 	t.Helper()
 
 	appListener := listen(t)
@@ -40,7 +42,7 @@ func start(t *testing.T, handler http.Handler) *running {
 	app := &http.Server{Handler: handler, ReadHeaderTimeout: time.Second}
 
 	go func() {
-		r.done <- lifecycle.Run(ctx, slog.New(slog.DiscardHandler), app, appListener, probeListener)
+		r.done <- lifecycle.Run(ctx, slog.New(slog.DiscardHandler), app, appListener, probeListener, checks...)
 	}()
 
 	return r
@@ -142,4 +144,31 @@ func TestRunReturnsTheServeErrorWhenAListenerFails(t *testing.T) {
 
 	require.ErrorIs(t, err, net.ErrClosed)
 	assert.NotErrorIs(t, err, lifecycle.ErrShutdown, "a serve failure is not a shutdown failure")
+}
+
+func TestRunReportsAliveButNotReadyWhileACheckFails(t *testing.T) {
+	t.Parallel()
+
+	var databaseDown atomic.Bool
+
+	r := start(t, http.NotFoundHandler(), func(context.Context) error {
+		if databaseDown.Load() {
+			return errors.New("connection refused")
+		}
+
+		return nil
+	})
+
+	require.Eventually(
+		t,
+		func() bool { return status(t, r.probeURL+"/readyz") == http.StatusOK },
+		5*time.Second,
+		10*time.Millisecond,
+		"the service should report ready while the check passes",
+	)
+
+	databaseDown.Store(true)
+
+	assert.Equal(t, http.StatusServiceUnavailable, status(t, r.probeURL+"/readyz"))
+	assert.Equal(t, http.StatusOK, status(t, r.probeURL+"/livez"), "a restart would not bring the database back")
 }

@@ -41,6 +41,7 @@ Ask before adding, merging, or splitting a service.
   model struct defined next to its templ component (`web/pages` for full pages,
   `web/components` for the layout and fragments), and the component. No presenter
   interfaces, no base view model, and domain types never reach a template. See ADR 0002.
+  Templates localize, from the catalogue in `web/locales`; handlers never do. See ADR 0020.
 - **API layout**: a service's `api/` holds `.proto` files and generated ConnectRPC code
   for internal calls (buf), or an OpenAPI spec and generated ogen code for a public API
   (`fhir-gateway` only). This replaces the OpenAPI-only `api/` in

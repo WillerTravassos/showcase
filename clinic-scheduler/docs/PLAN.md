@@ -188,8 +188,9 @@ As an admin, I want to add a clinic and its rooms, so that they can be scheduled
 ### 2.3 Admin sets the clinic schedule
 As an admin, I want to set a clinic's opening hours months ahead, so that patients can
 book.
-- Rules: holidays of the jurisdiction are never open; hours align to blocks; changes to
-  days with bookings are refused.
+- Rules: holidays of the jurisdiction are never open; special hours replace the weekly
+  hours on given dates (for example, the days around a long weekend); hours align to
+  blocks; changes to days with bookings are refused.
 - Depends on: 2.2. Services: `scheduling`, `admin-web`.
 
 ### 2.4 Admin closes a clinic or a room

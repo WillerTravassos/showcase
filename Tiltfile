@@ -38,6 +38,7 @@ kustomize_overlay("./deployments/cilium/overlays/local")
 kustomize_overlay("./deployments/cert-manager/overlays/local")
 kustomize_overlay("./deployments/trust-manager/overlays/local")
 kustomize_overlay("./tilt/kustomize/local-ca/overlays/local")
+kustomize_overlay("./deployments/cloudnative-pg/overlays/local")
 
 k8s_resource(
     new_name="namespaces",
@@ -120,6 +121,9 @@ k8s_resource(
     labels=[SHARED_LABEL],
 )
 
+# The Postgres operator; each project declares its own database clusters.
+k8s_resource("cloudnative-pg", resource_deps=["cilium"], labels=[SHARED_LABEL])
+
 SHARED_RESOURCES = [
     "namespaces",
     "lgtm",
@@ -134,6 +138,7 @@ SHARED_RESOURCES = [
     "trust-manager",
     "trust-manager-webhook-ready",
     "local-ca",
+    "cloudnative-pg",
 ]
 config.set_enabled_resources(SHARED_RESOURCES + PROJECT_RESOURCES[active])
 project_switch_buttons(PROJECT_RESOURCES.keys(), active, config.main_dir)

@@ -1,0 +1,28 @@
+# -*- mode: Python -*-
+# scheduling: clinics and their schedules, with their own database.
+
+load("../../../tilt/lib/Tiltfile", "kustomize_overlay")
+
+
+def deploy_service(cfg):
+    """Builds and deploys scheduling and its database. Returns the names of its Tilt resources."""
+    docker_build(
+        "scheduling",
+        cfg["project_dir"],
+        dockerfile=os.path.join(cfg["project_dir"], "services/scheduling/Dockerfile"),
+        only=["go.mod", "go.sum", "internal", "services/scheduling"],
+        build_args={"VERSION": cfg["version"]},
+    )
+    kustomize_overlay(os.path.join(cfg["project_dir"], "deployments/scheduling/overlays/local"))
+
+    # The operator creates the database pods, so Tilt finds them by label.
+    k8s_resource(
+        "scheduling-db",
+        extra_pod_selectors=[{"cnpg.io/cluster": "scheduling-db", "cnpg.io/podRole": "instance"}],
+        port_forwards=["5432:5432"],  # integration tests
+        resource_deps=["cloudnative-pg-webhook-ready"],
+        labels=[cfg["label"]],
+    )
+    k8s_resource("scheduling", resource_deps=["scheduling-db", "lgtm"], labels=[cfg["label"]])
+
+    return ["scheduling-db", "scheduling"]

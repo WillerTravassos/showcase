@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"slices"
 	"sync/atomic"
 	"time"
 )
@@ -34,20 +35,30 @@ const servers = 2
 // ErrShutdown marks an error returned while stopping, as opposed to while serving.
 var ErrShutdown = errors.New("shut down")
 
+// Check reports whether a dependency that the service needs to answer requests is
+// available. ctx ends when the kubelet stops waiting for the probe.
+type Check func(ctx context.Context) error
+
 // Run serves app on appListener and the probes on probeListener until ctx ends or a
-// server fails. It reports ready once both serve. When ctx ends, it reports not ready,
-// waits up to [DrainTimeout] for in-flight requests to finish, and returns nil; errors
-// from that stage wrap [ErrShutdown].
+// server fails. It reports ready once both serve, while every check passes. When ctx ends,
+// it reports not ready, waits up to [DrainTimeout] for in-flight requests to finish, and
+// returns nil; errors from that stage wrap [ErrShutdown].
 //
 // Run replaces app.BaseContext so that requests keep ctx's values but never its
 // cancellation: a request stopped by the signal would fail instead of draining. Run
 // takes ownership of both listeners and closes them.
-func Run(ctx context.Context, logger *slog.Logger, app *http.Server, appListener, probeListener net.Listener) error {
+func Run(
+	ctx context.Context,
+	logger *slog.Logger,
+	app *http.Server,
+	appListener, probeListener net.Listener,
+	checks ...Check,
+) error {
 	var ready atomic.Bool
 
 	app.BaseContext = func(net.Listener) context.Context { return context.WithoutCancel(ctx) }
 	probe := &http.Server{
-		Handler:           probes(&ready),
+		Handler:           probes(&ready, checks),
 		ReadHeaderTimeout: probeReadTimeout,
 		ReadTimeout:       probeReadTimeout,
 		WriteTimeout:      probeWriteTimeout,
@@ -110,18 +121,19 @@ func wait(served <-chan error, n int) error {
 }
 
 // probes answers liveness (the process can serve) and readiness (it should receive
-// traffic now). Neither checks dependencies, and neither is traced.
-func probes(ready *atomic.Bool) http.Handler {
+// traffic now: ready is true and every check passes). Neither is traced.
+func probes(ready *atomic.Bool, checks []Check) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /livez", func(w http.ResponseWriter, _ *http.Request) { answer(w, http.StatusOK) })
-	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, _ *http.Request) {
-		if ready.Load() {
-			answer(w, http.StatusOK)
+	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
+		failed := slices.ContainsFunc(checks, func(check Check) bool { return check(r.Context()) != nil })
+		if failed || !ready.Load() {
+			answer(w, http.StatusServiceUnavailable)
 
 			return
 		}
 
-		answer(w, http.StatusServiceUnavailable)
+		answer(w, http.StatusOK)
 	})
 
 	return mux

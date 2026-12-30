@@ -6,4 +6,12 @@ structname: "{{.InterfaceName}}"
 pkgname: "{{.SrcPackageName}}mock"
 dir: "{{.InterfaceDir}}/../{{.SrcPackageName}}mock"
 filename: "{{.InterfaceName | snakecase}}.go"
-packages: {}
+packages:
+  github.com/WillerTravassos/showcase/clinic-scheduler/services/scheduling/internal/ingress:
+    interfaces:
+      Clock:
+  github.com/WillerTravassos/showcase/clinic-scheduler/services/scheduling/api/scheduling/v1/schedulingv1connect:
+    config:
+      include-auto-generated: true
+    interfaces:
+      ClinicQueryServiceClient:

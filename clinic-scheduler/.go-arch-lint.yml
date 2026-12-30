@@ -10,11 +10,25 @@ allow:
   # Components for services that do not exist yet are skipped instead of failing.
   ignoreNotFoundComponents: true
 
+# Service tests import the mocks and wire the service themselves.
+exclude:
+  - services/scheduling/test
+excludeFiles:
+  - "^services/.*_test\\.go$"
+
 components:
   shared: { in: internal/* }
   # Domain and integration packages: they import shared packages only, never each other.
   domain: { in: services/*/internal/* }
   config: { in: services/*/internal/config }
+  # Generated queries, and the schema changes (ADR 0006).
+  db: { in: services/*/internal/db }
+  migrations: { in: services/*/migrations }
+  # Generated clients and handlers of the internal APIs, which any service may call
+  # (ADR 0003).
+  api: { in: [services/*/api, services/*/api/**] }
+  # The seeder's core package calls the internal APIs (ADR 0014).
+  seed: { in: services/seeder/internal/seed }
   # Embedded assets and the message catalogue; full pages; shared components (ADR 0002).
   web: { in: services/*/web }
   web-pages: { in: services/*/web/pages }
@@ -23,7 +37,7 @@ components:
   service: { in: services/*/internal/service }
   cmd: { in: services/*/cmd }
   # Generated mockery fakes import the package they fake; only tests import them.
-  mock: { in: [internal/*mock, services/*/internal/*mock] }
+  mock: { in: [internal/*mock, services/*/internal/*mock, services/*/api/**/*mock] }
   # Acceptance tests drive the deployed system and never reach service internals.
   test: { in: test/** }
 
@@ -31,9 +45,16 @@ deps:
   shared:
     mayDependOn: [shared]
   domain:
-    mayDependOn: [shared]
+    mayDependOn: [shared, db]
   config:
     mayDependOn: [shared]
+  api:
+    mayDependOn: [api]
+    # The generated Register functions receive the handlers through an interface, which
+    # the scan of injected values would count as api importing ingress.
+    deepScan: false
+  seed:
+    mayDependOn: [shared, api]
   web:
     mayDependOn: [shared]
   web-pages:
@@ -41,7 +62,7 @@ deps:
   web-components:
     mayDependOn: [shared]
   ingress:
-    mayDependOn: [shared, domain, config, web, web-pages, web-components]
+    mayDependOn: [shared, api, domain, config, web, web-pages, web-components]
   service:
     anyProjectDeps: true
   cmd:

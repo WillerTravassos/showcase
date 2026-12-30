@@ -15,6 +15,7 @@ import (
 
 	"github.com/WillerTravassos/showcase/clinic-scheduler/services/patient-web/internal/ingress"
 	"github.com/WillerTravassos/showcase/clinic-scheduler/services/patient-web/web"
+	"github.com/WillerTravassos/showcase/clinic-scheduler/services/scheduling/api/scheduling/v1/schedulingv1connectmock"
 )
 
 func newHandler(t *testing.T) (http.Handler, *tracetest.SpanRecorder) {
@@ -27,7 +28,13 @@ func newHandler(t *testing.T) (http.Handler, *tracetest.SpanRecorder) {
 	provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans))
 	logger := slog.New(slog.DiscardHandler)
 
-	return ingress.NewHandler(logger, catalogue, "1.2.3", provider), spans
+	return ingress.NewHandler(
+		logger,
+		catalogue,
+		"1.2.3",
+		schedulingv1connectmock.NewClinicQueryServiceClient(t),
+		provider,
+	), spans
 }
 
 func get(t *testing.T, handler http.Handler, target string) *http.Response {

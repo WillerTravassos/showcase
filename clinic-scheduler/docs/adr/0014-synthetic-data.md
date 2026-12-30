@@ -18,7 +18,8 @@ Two tools for two jobs:
   patients, and bookings by calling the internal ConnectRPC APIs, never by inserting
   rows, so events, projections, and audit records stay consistent. Data comes from
   [gofakeit](https://github.com/brianvoe/gofakeit) with a fixed seed, so a run is
-  repeatable. Triggered from a Tilt button with a size preset (small, medium, large).
+  repeatable. The clinics are created every time Tilt starts, which is safe to repeat;
+  bulk data is triggered from a Tilt button with a size preset (small, medium, large).
   Workforce and patient accounts are created through the Keycloak admin API.
 - **k6** (per `docs/standards/k6.md`): drives `patient-web` through the gateway like a
   browser (sign-in, CSRF token, HTMX requests) for smoke, load, and stress tests,

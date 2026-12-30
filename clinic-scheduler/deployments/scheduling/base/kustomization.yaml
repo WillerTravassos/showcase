@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: clinic-scheduler
+labels:
+  - pairs:
+      app.kubernetes.io/name: scheduling
+      app.kubernetes.io/part-of: clinic-scheduler
+    includeSelectors: true
+
+resources:
+  - ./deployment.yaml
+  - ./service.yaml
+  - ./database.yaml
+
+components:
+  - ../../../../deployments/components/workload-lifecycle

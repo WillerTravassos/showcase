@@ -1,25 +1,18 @@
 package components
 
-// LanguageSwitchView is the view model of the language switch, already localized.
-type LanguageSwitchView struct {
-	// Lang is the BCP 47 language tag the switch changes to, for example "fr".
-	Lang string
-	// Label names that language in itself, for example "Français".
-	Label string
-	// Return is the path of the current page, where the patient lands after switching.
-	Return string
-}
+import "github.com/nicksnyder/go-i18n/v2/i18n"
 
-// LanguageSwitch renders a form that switches the portal to another language.
-templ LanguageSwitch(v LanguageSwitchView) {
+// LanguageSwitch renders a form that switches the portal to the other language, named in
+// itself. path is the current page, where the patient lands after switching.
+templ LanguageSwitch(l *i18n.Localizer, path string) {
 	<form method="post" action="/preferences">
-		<input type="hidden" name="return" value={ v.Return }/>
+		<input type="hidden" name="return" value={ path }/>
 		<button
 			class="rounded-xl border border-border px-3 py-2 text-sm"
 			type="submit"
 			name="lang"
-			value={ v.Lang }
-			lang={ v.Lang }
-		>{ v.Label }</button>
+			value={ Message(l, "OtherLanguageTag") }
+			lang={ Message(l, "OtherLanguageTag") }
+		>{ Message(l, "OtherLanguage") }</button>
 	</form>
 }

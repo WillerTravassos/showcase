@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+patches:
+  # Integration tests create a database each, which needs the superuser (internal/testdb).
+  - target:
+      kind: Cluster
+      name: scheduling-db
+    patch: |-
+      - op: add
+        path: /spec/enableSuperuserAccess
+        value: true
+  - target:
+      kind: Deployment
+      name: scheduling
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://lgtm.observability:4318
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: OTEL_RESOURCE_ATTRIBUTES
+          value: deployment.environment.name=local

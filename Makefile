@@ -13,6 +13,8 @@ KIND_CLUSTER_CONFIG := $(CURDIR)/tilt/cluster.yaml
 
 # Mutation testing only mutates lines changed since this ref.
 MUTATION_BASE ?= origin/master
+# .proto files must stay compatible with this ref.
+PROTO_BASE ?= origin/master
 GOOZE_VERSION := v1.3.0
 
 RUST_MANIFEST_PATH := $(PROJECT_DIR)/Cargo.toml
@@ -124,7 +126,7 @@ go-mocks: ## Regenerate fakes from .mockery.yml
 	@cd $(PROJECT_DIR) && mockery
 
 .PHONY: go-generate
-go-generate: ## Regenerate committed code and assets from //go:generate lines (templ, Tailwind)
+go-generate: ## Regenerate committed code and assets from //go:generate lines (templ, Tailwind, buf, sqlc)
 	@cd $(PROJECT_DIR) && go generate ./...
 
 # Generated files are committed, so a stale one ships without a build error. The check
@@ -133,15 +135,26 @@ go-generate: ## Regenerate committed code and assets from //go:generate lines (t
 .PHONY: go-generate-check
 go-generate-check: ## Fail when a committed generated file is out of date with its source
 	@cd $(PROJECT_DIR) && sums() { \
-		find . -type f \( -name '*_templ.go' -o -path '*/web/static/*' \) -print0 | sort -z | xargs -0 -r sha256sum; \
+		find . -type f \( -name '*_templ.go' -o -path '*/web/static/*' -o -name '*.pb.go' -o -name '*.connect.go' \
+			-o -path '*/internal/db/*.go' \) -print0 | sort -z | xargs -0 -r sha256sum; \
 	}; \
 	before=$$(sums); \
 	out=$$(go generate ./... 2>&1) || { echo "$$out"; exit 1; }; \
 	if [ "$$before" != "$$(sums)" ]; then \
 		echo "Generated files were out of date and have been regenerated; review and commit them:"; \
-		git status --short -- '*_templ.go' '*/web/static/*'; \
+		git status --short -- '*_templ.go' '*/web/static/*' '*.pb.go' '*.connect.go' '*/internal/db/*.go'; \
 		exit 1; \
 	fi
+
+# A schema that PROTO_BASE does not have yet has no callers to break.
+.PHONY: go-proto
+go-proto: ## Lint .proto files and check they stay compatible with PROTO_BASE (buf)
+	@cd $(PROJECT_DIR) && for config in $$(git ls-files --cached --others --exclude-standard 'services/*/api/buf.yaml'); do \
+		api=$$(dirname "$$config"); \
+		buf lint "$$api" || exit 1; \
+		git cat-file -e "$(PROTO_BASE):$(PROJECT)/$$config" 2>/dev/null || continue; \
+		buf breaking "$$api" --against "$(CURDIR)/.git#ref=$(PROTO_BASE),subdir=$(PROJECT)/$$api" || exit 1; \
+	done
 
 .PHONY: go-test
 go-test: ## Run unit tests with the race detector
@@ -149,7 +162,7 @@ go-test: ## Run unit tests with the race detector
 
 .PHONY: go-integration
 go-integration: ## Run integration tests against Tilt infrastructure
-	@cd $(PROJECT_DIR) && go test -race -count=1 ./services/*/test/integration/...
+	@cd $(PROJECT_DIR) && go test -race -count=1 $$(go list ./... | grep '/test/integration')
 
 .PHONY: go-acceptance
 go-acceptance: ## Run acceptance tests against the system in Tilt
@@ -164,7 +177,7 @@ go-vuln: ## Check dependencies and code for known vulnerabilities (govulncheck)
 	@cd $(PROJECT_DIR) && govulncheck ./...
 
 .PHONY: go-verify
-go-verify: go-generate-check go-lint go-arch go-test go-vuln secrets-scan ## Everything a change must pass before review
+go-verify: go-generate-check go-proto go-lint go-arch go-test go-vuln secrets-scan ## Everything a change must pass before review
 
 .PHONY: go-tidy
 go-tidy: ## Tidy and verify the Go module

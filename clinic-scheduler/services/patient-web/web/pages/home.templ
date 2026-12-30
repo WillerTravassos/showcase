@@ -1,17 +1,18 @@
 package pages
 
-import "github.com/WillerTravassos/showcase/clinic-scheduler/services/patient-web/web/components"
+import (
+	"github.com/WillerTravassos/showcase/clinic-scheduler/services/patient-web/web/components"
+	"github.com/nicksnyder/go-i18n/v2/i18n"
+)
 
-// HomeView is the view model of the patient portal home page, already localized.
+// HomeView is the view model of the patient portal home page.
 type HomeView struct {
 	Layout components.LayoutView
-	// PortalName is the portal's name, used as title and heading.
-	PortalName string
 }
 
 // Home renders the patient portal home page.
-templ Home(v HomeView) {
-	@components.Layout(v.Layout) {
-		<h1>{ v.PortalName }</h1>
+templ Home(l *i18n.Localizer, v HomeView) {
+	@components.Layout(l, v.Layout, "PortalName") {
+		<h1>{ components.Message(l, "PortalName") }</h1>
 	}
 }

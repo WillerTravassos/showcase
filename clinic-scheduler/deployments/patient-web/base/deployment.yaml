@@ -25,6 +25,8 @@ spec:
           env:
             - name: HTTP_ADDR
               value: ":8080"
+            - name: SCHEDULING_URL
+              value: http://scheduling.clinic-scheduler.svc.cluster.local
             - name: OTEL_SERVICE_NAME
               value: patient-web
             - name: OTEL_EXPORTER_OTLP_PROTOCOL
