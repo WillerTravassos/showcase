@@ -106,6 +106,10 @@ Applies to comments, docs, commit messages, tickets, and pull requests:
 
 ## Commit messages
 
+The user makes every commit. Agents never run `git commit` or stage files: show the
+proposed title, body, and files for each commit, then leave the changes in the working
+tree.
+
 Three parts, in order:
 
 1. **Subject**: `type(scope): summary`, for example `feat(clinic-scheduler): book an

@@ -31,7 +31,8 @@ Work one scenario at a time. Each step ends on its checkpoint before the next be
    `make rust-acceptance`) and the project's verify target (`make go-verify` or
    `make rust-verify`), and show both results. The verify target does not run
    acceptance tests. Wait for review.
-7. **Commit** after the user approves, then move to the next scenario.
+7. **Hand over the commit.** After the user approves, show the commit message and its
+   files; the user commits (see `AGENTS.md`). Then move to the next scenario.
 
 A scenario is done when its acceptance test passes, the verify target is green, and no
 approved test was edited.

@@ -18,6 +18,18 @@ The patient portal uses direction A, "Calm": one quiet, centred column.
   with 24px side padding. The header holds the portal name on the left and the language
   and theme switches on the right; it wraps on narrow screens. A 1px `surface` line
   separates the header and footer from the main column.
+- **Screen sizes**: one fluid layout, designed for the small screen first; a breakpoint is
+  added only where the content needs one, never per device. In both themes and in both
+  languages (French labels are longer), every page is tested at four widths, where it must
+  not scroll sideways and must show all its content and controls:
+
+  | Width | Stands for |
+  |---|---|
+  | 320px | The narrowest screen WCAG 2.1 AA covers ([Reflow](https://www.w3.org/WAI/WCAG21/Understanding/reflow.html)) |
+  | 440px | The widest phone Chromium's device toolbar lists by default (iPhone 16 Pro Max) |
+  | 768px | A tablet held upright (iPad Mini) |
+  | 1280px | A desktop, the width of the preview |
+
 - **Type**: the system font stack. Page heading 32px, weight 600; section heading 18px,
   weight 600; body 16px; secondary text 13 to 15px in `muted`.
 - **Spacing**: steps of 8, 12, 16, 24, 32, and 48px. Sections in the main column sit

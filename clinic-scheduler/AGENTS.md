@@ -56,6 +56,9 @@ Ask before adding, merging, or splitting a service.
   and French. English is the default.
 - **Accessibility**: pages meet WCAG 2.1 AA in light and dark themes; the browser
   acceptance suite runs axe-core on every page it visits.
+- **Screen sizes**: every page works on phone, tablet, and desktop. Each ticket that adds
+  a page has a scenario checking it at the four widths of ADR 0019, in both themes and in
+  both languages.
 - **Compliance**: stories and tickets list the TGV criteria they cover (see
   `docs/compliance/tgv-matrix.md`). Update the matrix when a ticket closes a criterion.
 

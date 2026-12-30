@@ -263,7 +263,7 @@ When a ticket closes a criterion, add the ticket number to its row.
 | PF05 | Performance | Performance | Documenter les temps de réponse qu'on doit attendre du PST dans les meilleures et pires conditions. | story + doc | 11.6, E12 |  |
 | PF06 | Performance | Performance | Documenter la gestion des paquets par le PST en précisant le taux de perte de paquets qu'il peut supporter sans perte de communication ou de données,… | doc | E12 |  |
 | PF07 | Performance | Performance | Documenter les délais de rétention et d'interruption de connexion que le PST peut supporter sans perte de communication ou de données. Il faudra… | doc | E12 |  |
-| T01 | Technologie | Technologie | Veiller à ce que votre application respecte les normes d’accessibilité Web du Conseil du Trésor du Québec. | story | 0.2 | Ticket 003 |
+| T01 | Technologie | Technologie | Veiller à ce que votre application respecte les normes d’accessibilité Web du Conseil du Trésor du Québec. | story | 0.2 | Tickets 003, 020 |
 | T02 | Technologie | Technologie | Lorsqu'il y a arrimage avec les actifs informationnels d'intérêt commun, veiller à ce que votre PST permette de saisir l'annuaire des comptes… | story | 11.3 |  |
 | T03 | Technologie | Technologie | Lorsqu'il y a arrimage avec les actifs informationnels d'intérêt commun, votre PST permet de s'arrimer avec le service de fédération d'identité… | story | 11.3 |  |
 | T04 | Technologie | Technologie | Décrire l’architecture technologique qui doit supporter l'installation et l'utilisation de votre PST. | doc | E12 |  |

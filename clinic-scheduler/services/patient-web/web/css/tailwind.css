@@ -23,12 +23,18 @@
   --color-border: light-dark(#64748b, #64748b);
 }
 
-/* Page heading of the calm layout (ADR 0019), so no page styles its own. */
+/* Page heading and touch target size of the calm layout (ADR 0019), so no page sets its
+   own. */
 @layer base {
   h1 {
     font-size: 2rem;
     font-weight: 600;
     line-height: 1.2;
+  }
+
+  button {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 

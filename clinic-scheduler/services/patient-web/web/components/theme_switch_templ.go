@@ -84,7 +84,7 @@ func ThemeSwitch(v ThemeSwitchView) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		for _, option := range v.Options {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<button class=\"rounded-xl px-3 py-2 text-sm aria-pressed:bg-primary aria-pressed:text-on-primary\" type=\"submit\" name=\"theme\" value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<button class=\"min-w-min rounded-xl px-3 py-2 text-sm aria-pressed:bg-primary aria-pressed:text-on-primary\" type=\"submit\" name=\"theme\" value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

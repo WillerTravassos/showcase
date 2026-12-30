@@ -31,7 +31,7 @@ templ ThemeSwitch(v ThemeSwitchView) {
 			<input type="hidden" name="return" value={ v.Return }/>
 			for _, option := range v.Options {
 				<button
-					class="rounded-xl px-3 py-2 text-sm aria-pressed:bg-primary aria-pressed:text-on-primary"
+					class="min-w-min rounded-xl px-3 py-2 text-sm aria-pressed:bg-primary aria-pressed:text-on-primary"
 					type="submit"
 					name="theme"
 					value={ option.Value }

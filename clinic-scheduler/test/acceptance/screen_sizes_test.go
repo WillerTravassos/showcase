@@ -1,0 +1,50 @@
+package acceptance_test
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/WillerTravassos/showcase/clinic-scheduler/test/acceptance/dsl"
+)
+
+// Scenario: Screen sizes: the home page fits phone, tablet, and desktop.
+//
+// Needs a browser: only a browser lays the page out on a screen.
+func TestPatientPortalHomeFitsPhoneTabletAndDesktop(t *testing.T) {
+	t.Parallel()
+
+	for _, language := range []dsl.Language{dsl.English, dsl.French} {
+		for _, theme := range []dsl.Theme{dsl.LightTheme, dsl.DarkTheme} {
+			for _, screen := range []dsl.Screen{dsl.SmallPhone, dsl.LargePhone, dsl.Tablet, dsl.Desktop} {
+				t.Run(fmt.Sprintf("%s %s %dpx", language, theme, screen), func(t *testing.T) {
+					t.Parallel()
+					requireHomeFits(t, language, theme, screen)
+				})
+			}
+		}
+	}
+}
+
+// requireHomeFits opens the home page in the language and theme on the screen, and checks
+// that the patient sees all of it without scrolling sideways.
+func requireHomeFits(t *testing.T, language dsl.Language, theme dsl.Theme, screen dsl.Screen) {
+	t.Helper()
+
+	patient, err := dsl.NewPatientOnDevice(t.Context(), theme)
+	require.NoError(t, err)
+	t.Cleanup(patient.Leave)
+	require.NoError(t, patient.UseScreen(screen))
+
+	home, err := patient.OpenHome()
+	require.NoError(t, err, "the patient should open the home page")
+	require.Equal(t, theme, home.Theme, "the home page should be in the %s theme", theme)
+	require.NoError(t, patient.ReadIn(language), "the patient should read the home page in %s", language)
+
+	fit, err := patient.Fit(screen)
+	require.NoError(t, err, "the patient should see the home page")
+	assert.False(t, fit.ScrollsSideways, "the page should fit the screen; it is %.0fpx wide", fit.PageWidth)
+	assert.Empty(t, fit.CutOff, "every part of the page should show in full")
+}
