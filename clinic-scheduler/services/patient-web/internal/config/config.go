@@ -2,7 +2,10 @@
 // at startup.
 package config
 
-import "os"
+import (
+	"errors"
+	"os"
+)
 
 const (
 	// defaultAddr is the listen address when HTTP_ADDR is unset.
@@ -18,11 +21,23 @@ type Config struct {
 	// ProbeAddr is the TCP address of the liveness and readiness probes (PROBE_ADDR,
 	// default ":8081"). Only the kubelet reaches it; the gateway never routes to it.
 	ProbeAddr string
+	// SchedulingURL is the base URL of the scheduling service (SCHEDULING_URL,
+	// required).
+	SchedulingURL string
 }
 
 // Load returns the configuration from the environment.
-func Load() Config {
-	return Config{Addr: env("HTTP_ADDR", defaultAddr), ProbeAddr: env("PROBE_ADDR", defaultProbeAddr)}
+func Load() (Config, error) {
+	cfg := Config{
+		Addr:          env("HTTP_ADDR", defaultAddr),
+		ProbeAddr:     env("PROBE_ADDR", defaultProbeAddr),
+		SchedulingURL: os.Getenv("SCHEDULING_URL"),
+	}
+	if cfg.SchedulingURL == "" {
+		return Config{}, errors.New("SCHEDULING_URL is not set")
+	}
+
+	return cfg, nil
 }
 
 // env returns the environment variable key, or fallback when it is unset or empty.

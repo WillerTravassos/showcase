@@ -1,0 +1,22 @@
+# -*- mode: Python -*-
+# seeder: a job that creates the synthetic data, then exits (ADR 0014).
+
+load("../../../tilt/lib/Tiltfile", "kustomize_overlay")
+
+
+def deploy_service(cfg):
+    """Builds and runs the seeder. Returns the names of its Tilt resources."""
+    docker_build(
+        "seeder",
+        cfg["project_dir"],
+        dockerfile=os.path.join(cfg["project_dir"], "services/seeder/Dockerfile"),
+        # scheduling/api holds the generated client of the service it calls.
+        only=["go.mod", "go.sum", "internal", "services/seeder", "services/scheduling/api"],
+        build_args={"VERSION": cfg["version"]},
+    )
+    kustomize_overlay(os.path.join(cfg["project_dir"], "deployments/seeder/overlays/local"))
+
+    # Runs on every start; its refresh button in the Tilt UI runs it again.
+    k8s_resource("seeder", resource_deps=["scheduling"], labels=[cfg["label"]])
+
+    return ["seeder"]

@@ -1,0 +1,62 @@
+# scheduling: clinics and their schedules. Internal only: the gateway has no route to it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scheduling
+  namespace: clinic-scheduler
+spec:
+  replicas: 1
+  template:
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532 # distroless nonroot
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: scheduling
+          image: scheduling:dev # Tilt and release overlays replace the tag
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: HTTP_ADDR
+              value: ":8080"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: scheduling-db-app
+                  key: uri
+            - name: PGSSLMODE
+              value: verify-full
+            - name: PGSSLROOTCERT
+              value: /etc/scheduling-db/ca.crt
+            - name: OTEL_SERVICE_NAME
+              value: scheduling
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: http/protobuf
+          volumeMounts:
+            - name: database-ca
+              mountPath: /etc/scheduling-db
+              readOnly: true
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+      volumes:
+        - name: database-ca
+          secret:
+            secretName: scheduling-db-ca
+            items:
+              - key: ca.crt # the Secret also holds the signing key, which stays out
+                path: ca.crt

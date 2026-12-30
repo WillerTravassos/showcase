@@ -1,0 +1,56 @@
+package components
+
+import (
+	"github.com/nicksnyder/go-i18n/v2/i18n"
+	"strconv"
+	"time"
+)
+
+// DayStatus says whether a day can be booked, or why not. Its value is the ID of the
+// message that names it.
+type DayStatus string
+
+const (
+	DayOpen    DayStatus = "DayOpen"
+	DayClosed  DayStatus = "DayClosed"
+	DayHoliday DayStatus = "DayHoliday"
+)
+
+// DayView is one day of the list.
+type DayView struct {
+	Date   time.Time
+	Status DayStatus
+}
+
+// DayList renders one tile per day. A day that cannot be booked has a dashed outline and
+// its word says why (ADR 0019).
+templ DayList(l *i18n.Localizer, days []DayView) {
+	<ul class="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2 rounded-2xl bg-surface p-6">
+		for _, day := range days {
+			<li
+				class={
+					"flex min-h-18 flex-col items-center justify-center rounded-xl p-2",
+					templ.KV("bg-available text-primary", day.Status == DayOpen),
+					templ.KV("border border-dashed border-border text-muted", day.Status != DayOpen),
+				}
+			>
+				<time class="flex flex-col items-center" datetime={ day.Date.Format(time.DateOnly) }>
+					<span class="text-[13px]">{ Message(l, "Weekday" + day.Date.Weekday().String()) }</span>
+					<span class="text-[17px] font-semibold">{ dayOfMonth(l, day.Date) }</span>
+				</time>
+				<span class="text-[13px]">{ Message(l, string(day.Status)) }</span>
+			</li>
+		}
+	</ul>
+}
+
+// dayOfMonth names date without its year, for example "1 Dec". The catalogue sets the
+// order and the punctuation of each language.
+func dayOfMonth(l *i18n.Localizer, date time.Time) (string, error) {
+	month, err := Message(l, "Month"+date.Month().String())
+	if err != nil {
+		return "", err
+	}
+
+	return messageWith(l, "DayOfMonth", map[string]string{"Day": strconv.Itoa(date.Day()), "Month": month})
+}

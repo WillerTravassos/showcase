@@ -1,43 +1,33 @@
 package components
 
-import "strconv"
+import (
+	"github.com/nicksnyder/go-i18n/v2/i18n"
+	"strconv"
+)
 
-// ThemeSwitchView is the view model of the theme switch, already localized.
-type ThemeSwitchView struct {
-	// Legend names the switch, for example "Theme".
-	Legend string
-	// Options are the themes the patient can pick, in the order shown.
-	Options []ThemeOption
-	// Return is the path of the current page, where the patient lands after switching.
-	Return string
-}
-
-// ThemeOption is one theme the patient can pick.
-type ThemeOption struct {
-	// Value is the theme preference posted: "light", "dark", or "system".
-	Value string
-	// Label names the theme, for example "Dark".
-	Label string
-	// Current is true for the theme the page uses now.
-	Current bool
-}
-
-// ThemeSwitch renders a form that switches the portal's colour theme. The current theme's
-// button is marked pressed for assistive technology.
-templ ThemeSwitch(v ThemeSwitchView) {
+// ThemeSwitch renders a form that switches the portal's colour theme. picked is the theme
+// the patient picked, "light" or "dark", or "" for the device's. path is the current page,
+// where the patient lands after switching.
+templ ThemeSwitch(l *i18n.Localizer, picked, path string) {
 	<form method="post" action="/preferences">
 		<fieldset class="flex gap-1 rounded-2xl bg-surface p-1">
-			<legend class="sr-only">{ v.Legend }</legend>
-			<input type="hidden" name="return" value={ v.Return }/>
-			for _, option := range v.Options {
-				<button
-					class="min-w-min rounded-xl px-3 py-2 text-sm aria-pressed:bg-primary aria-pressed:text-on-primary"
-					type="submit"
-					name="theme"
-					value={ option.Value }
-					aria-pressed={ strconv.FormatBool(option.Current) }
-				>{ option.Label }</button>
-			}
+			<legend class="sr-only">{ Message(l, "ThemeLegend") }</legend>
+			<input type="hidden" name="return" value={ path }/>
+			@themeButton(l, "light", "ThemeLight", picked == "light")
+			@themeButton(l, "dark", "ThemeDark", picked == "dark")
+			@themeButton(l, "system", "ThemeSystem", picked == "")
 		</fieldset>
 	</form>
+}
+
+// themeButton renders the button that posts theme, named by the message labelID. The
+// current theme's button is marked pressed for assistive technology.
+templ themeButton(l *i18n.Localizer, theme, labelID string, current bool) {
+	<button
+		class="min-w-min rounded-xl px-3 py-2 text-sm aria-pressed:bg-primary aria-pressed:text-on-primary"
+		type="submit"
+		name="theme"
+		value={ theme }
+		aria-pressed={ strconv.FormatBool(current) }
+	>{ Message(l, labelID) }</button>
 }

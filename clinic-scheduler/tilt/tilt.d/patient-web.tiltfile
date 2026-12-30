@@ -1,0 +1,27 @@
+# -*- mode: Python -*-
+# patient-web: the patient portal.
+
+load("../../../tilt/lib/Tiltfile", "kustomize_overlay")
+
+
+def deploy_service(cfg):
+    """Builds and deploys patient-web. Returns the names of its Tilt resources."""
+    docker_build(
+        "patient-web",
+        cfg["project_dir"],
+        dockerfile=os.path.join(cfg["project_dir"], "services/patient-web/Dockerfile"),
+        # scheduling/api holds the generated client of the service it calls.
+        only=["go.mod", "go.sum", "internal", "services/patient-web", "services/scheduling/api"],
+        build_args={"VERSION": cfg["version"]},
+    )
+    kustomize_overlay(os.path.join(cfg["project_dir"], "deployments/patient-web/overlays/local"))
+
+    # Pods need the CNI (Cilium); spans and logs go to lgtm.
+    k8s_resource(
+        "patient-web",
+        resource_deps=["cilium", "lgtm"],
+        port_forwards=["8080:8080"],
+        labels=[cfg["label"]],
+    )
+
+    return ["patient-web"]

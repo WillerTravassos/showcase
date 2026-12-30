@@ -12,6 +12,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/WillerTravassos/showcase/clinic-scheduler/services/patient-web/web"
+	"github.com/WillerTravassos/showcase/clinic-scheduler/services/scheduling/api/scheduling/v1/schedulingv1connect"
 )
 
 // maxBodyBytes bounds every request body; the portal has no uploads.
@@ -28,20 +29,24 @@ type Handler struct {
 	catalogue *i18n.Bundle
 	// version is the application version every page shows.
 	version string
+	clinics schedulingv1connect.ClinicQueryServiceClient
 }
 
-// NewHandler returns the patient portal's root [http.Handler]. Every page shows version,
-// every response carries the security headers, every request body is limited, and every
-// request gets a server span from tracerProvider.
+// NewHandler returns the patient portal's root [http.Handler]. It reads clinics through
+// the clinics client, which cannot change them. Every page shows version, every response
+// carries the security headers, every request body is limited, and every request gets a
+// server span from tracerProvider.
 func NewHandler(
 	logger *slog.Logger,
 	catalogue *i18n.Bundle,
 	version string,
+	clinics schedulingv1connect.ClinicQueryServiceClient,
 	tracerProvider trace.TracerProvider,
 ) http.Handler {
-	h := &Handler{logger: logger, catalogue: catalogue, version: version}
+	h := &Handler{logger: logger, catalogue: catalogue, version: version, clinics: clinics}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", h.home)
+	mux.HandleFunc("GET /clinics/{clinic}", h.clinic)
 	mux.HandleFunc("POST /preferences", h.savePreferences)
 	mux.Handle("GET /static/", http.FileServerFS(web.Static))
 

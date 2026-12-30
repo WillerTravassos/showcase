@@ -13,7 +13,7 @@ const preferenceMaxAge = 365 * 24 * time.Hour
 // them back to the page they came from with 303 See Other. A value outside its allowlist
 // is ignored. Cross-origin posts never reach it ([http.CrossOriginProtection]).
 func (h *Handler) savePreferences(w http.ResponseWriter, r *http.Request) {
-	if lang := r.PostFormValue("lang"); otherLanguage(lang) != "" {
+	if lang := r.PostFormValue("lang"); validLanguage(lang) {
 		setPreference(w, languageCookie, lang)
 	}
 

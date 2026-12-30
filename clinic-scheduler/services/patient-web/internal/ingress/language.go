@@ -9,17 +9,9 @@ import (
 // languageCookie holds the language the patient picked.
 const languageCookie = "lang"
 
-// otherLanguage returns the language the switch offers on a page in lang, or "" when
-// lang is not a portal language. It is the allowlist of language cookie values.
-func otherLanguage(lang string) string {
-	switch lang {
-	case "en":
-		return "fr"
-	case "fr":
-		return "en"
-	default:
-		return ""
-	}
+// validLanguage reports whether lang is a language cookie value the portal accepts.
+func validLanguage(lang string) bool {
+	return lang == "en" || lang == "fr"
 }
 
 // localizer picks the page language: the patient's language cookie, then the browser's
@@ -27,7 +19,7 @@ func otherLanguage(lang string) string {
 // is ignored.
 func (h *Handler) localizer(r *http.Request) *i18n.Localizer {
 	var picked string
-	if c, err := r.Cookie(languageCookie); err == nil && otherLanguage(c.Value) != "" {
+	if c, err := r.Cookie(languageCookie); err == nil && validLanguage(c.Value) {
 		picked = c.Value
 	}
 

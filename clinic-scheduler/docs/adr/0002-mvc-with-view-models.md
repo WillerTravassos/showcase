@@ -1,6 +1,6 @@
 # 0002. MVC with view models for the portals
 
-Status: accepted
+Status: accepted; where text is localized is superseded by [0020](0020-localize-in-templates.md)
 Date: 2026-11-08
 
 ## Context

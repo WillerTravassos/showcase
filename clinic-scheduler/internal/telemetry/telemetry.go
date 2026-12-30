@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"reflect"
 
 	"go.opentelemetry.io/contrib/bridges/otelslog"
 	"go.opentelemetry.io/otel"
@@ -27,9 +28,6 @@ import (
 
 	"github.com/WillerTravassos/showcase/clinic-scheduler/internal/logctx"
 )
-
-// scope is the instrumentation scope name of log records bridged from slog.
-const scope = "github.com/WillerTravassos/showcase/clinic-scheduler/internal/telemetry"
 
 // Telemetry holds a started service's logger and the providers to flush on shutdown.
 type Telemetry struct {
@@ -86,7 +84,8 @@ func Start(ctx context.Context, version string) (*Telemetry, error) {
 
 	handler := slog.NewMultiHandler(
 		slog.NewJSONHandler(os.Stdout, nil),
-		otelslog.NewHandler(scope, otelslog.WithLoggerProvider(lp)),
+		// Log records name the package that bridges them from slog.
+		otelslog.NewHandler(reflect.TypeFor[Telemetry]().PkgPath(), otelslog.WithLoggerProvider(lp)),
 	)
 
 	return &Telemetry{

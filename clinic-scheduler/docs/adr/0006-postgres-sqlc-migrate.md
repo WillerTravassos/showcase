@@ -33,6 +33,8 @@ Postgres-only features in use, to replace during the CockroachDB port:
 |---|---|---|
 | Exclusion constraints (`btree_gist`) | `booking` | Room and staff overlap guard (ADR 0009) |
 | `LISTEN/NOTIFY` | every outbox relay | Wake the relay without waiting for a poll (ADR 0007) |
+| Advisory locks (`pg_advisory_lock`) | golang-migrate's `pgx/v5` driver, `internal/testdb` | One replica migrates at a time; one test package builds the template |
+| Template databases (`CREATE DATABASE ... TEMPLATE`) | `internal/testdb` | A database per test without running the migrations again |
 
 ## Alternatives
 

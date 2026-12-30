@@ -3,33 +3,35 @@
 # Tiltfile loads this file and enables RESOURCES when clinic-scheduler is the active
 # project.
 #
-# Add workloads from deployments/<service>/overlays/local here as services appear, and
-# list every resource name in RESOURCES. k6 tests load from perf-test-runner.tiltfile in
-# this folder.
+# Each service has a tilt.d/<service>.tiltfile that declares its image, manifests, and
+# resources in deploy_service(cfg); add its name to the list below. k6 tests load from
+# perf-test-runner.tiltfile in this folder.
 
-load("../../tilt/lib/Tiltfile", "kustomize_overlay")
+load("../../tilt/lib/Tiltfile", "kustomize_overlay", "wait_for_webhook")
 
 LABEL = "clinic-scheduler"
 PROJECT_DIR = os.path.join(config.main_dir, "clinic-scheduler")
 
-docker_build(
-    "patient-web",
-    PROJECT_DIR,
-    dockerfile=os.path.join(PROJECT_DIR, "services/patient-web/Dockerfile"),
-    only=["go.mod", "go.sum", "internal", "services/patient-web"],
-    build_args={"VERSION": str(local("git describe --always --dirty", quiet=True)).strip()},
+# Database clusters are custom resources of the CloudNativePG operator.
+k8s_kind("Cluster", api_version="postgresql.cnpg.io/v1", pod_readiness="wait")
+wait_for_webhook(
+    "cloudnative-pg-webhook-ready",
+    os.path.join(PROJECT_DIR, "deployments/scheduling/base/database.yaml"),
+    ["cloudnative-pg", "namespaces"],
 )
-kustomize_overlay(os.path.join(PROJECT_DIR, "deployments/patient-web/overlays/local"))
-kustomize_overlay(os.path.join(PROJECT_DIR, "deployments/cilium-gateway/overlays/local"))
 
-# Pods need the CNI (Cilium); spans and logs go to lgtm.
-k8s_resource("patient-web", 
-    resource_deps=["cilium", "lgtm"],
-    port_forwards=[
-        "8080:8080"        
-    ],
-    labels=[LABEL],
-)
+# The project's resources outside any one service; each service adds its own.
+RESOURCES = ["cloudnative-pg-webhook-ready", "cilium-gateway", "cilium-gateway-programmed"]
+
+cfg = {
+    "label": LABEL,
+    "project_dir": PROJECT_DIR,
+    "version": str(local("git describe --always --dirty", quiet=True)).strip(),
+}
+for service in ["patient-web", "scheduling", "seeder"]:
+    RESOURCES += load_dynamic("./tilt.d/" + service + ".tiltfile")["deploy_service"](cfg)
+
+kustomize_overlay(os.path.join(PROJECT_DIR, "deployments/cilium-gateway/overlays/local"))
 k8s_resource(
     new_name="cilium-gateway",
     objects=[
@@ -49,5 +51,3 @@ local_resource(
     resource_deps=["cilium-gateway"],
     labels=[LABEL],
 )
-
-RESOURCES = ["patient-web", "cilium-gateway", "cilium-gateway-programmed"]

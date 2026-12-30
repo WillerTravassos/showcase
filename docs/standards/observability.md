@@ -73,8 +73,9 @@ JSON to stdout (for `kubectl logs`) and OTLP to Loki, correlated by `trace_id` a
 ## Traces
 
 - Instrumentation libraries create the protocol spans (HTTP server and client, database,
-  messaging); add spans for business operations worth seeing in a trace, named in domain
-  language (`appointment.book`).
+  messaging). Put domain identifiers on that span. Write a span by hand only when the
+  automatic ones miss something a trace needs (a slow step inside one request, for
+  example), named in domain language (`appointment.book`).
 - Record errors on the span at the same boundary that logs them: Go `span.RecordError`
   plus `span.SetStatus(codes.Error, ...)`; Rust the `otel.status_code = "error"` and
   `otel.status_message` span fields read by `tracing-opentelemetry`.

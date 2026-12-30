@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package scheduling.v1;
+
+option go_package = "github.com/WillerTravassos/showcase/clinic-scheduler/services/scheduling/api/scheduling/v1;schedulingv1";
+
+// ClinicQueryService answers questions about clinics and never changes one. The portals
+// that anyone can open call only this service.
+service ClinicQueryService {
+  // ListClinicDays returns every day from today to 45 days ahead, in the clinic's time
+  // zone, and whether each can be booked. An unknown clinic answers NOT_FOUND.
+  rpc ListClinicDays(ListClinicDaysRequest) returns (ListClinicDaysResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
+
+// ClinicCommandService changes clinics.
+service ClinicCommandService {
+  // CreateClinic adds a clinic with no opening hours. A clinic_id already in use answers
+  // ALREADY_EXISTS.
+  rpc CreateClinic(CreateClinicRequest) returns (CreateClinicResponse);
+  // SetWeeklyHours sets a clinic's opening hours from a day on, with no end. Setting the
+  // same hours again changes nothing. An unknown clinic answers NOT_FOUND; a change made by
+  // someone else at the same time answers ABORTED, and the caller may try again.
+  rpc SetWeeklyHours(SetWeeklyHoursRequest) returns (SetWeeklyHoursResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
+}
+
+message ListClinicDaysRequest {
+  // The clinic's reference, for example "clinique-plateau".
+  string clinic_id = 1;
+}
+
+message ListClinicDaysResponse {
+  string clinic_name = 1;
+  // One entry per day, in date order, today first.
+  repeated ClinicDay days = 2;
+}
+
+message ClinicDay {
+  // The date in the clinic's time zone, for example "2026-12-01".
+  string date = 1;
+  DayStatus status = 2;
+}
+
+// DayStatus says whether a day can be booked, or why not.
+enum DayStatus {
+  DAY_STATUS_UNSPECIFIED = 0;
+  // The clinic is open; the day can be booked.
+  DAY_STATUS_OPEN = 1;
+  // The clinic schedule does not open the day.
+  DAY_STATUS_CLOSED = 2;
+  // The day is a holiday of the clinic's jurisdiction.
+  DAY_STATUS_HOLIDAY = 3;
+}
+
+message CreateClinicRequest {
+  // The clinic's reference, which never changes: lowercase letters, digits, and single
+  // hyphens, for example "clinique-plateau".
+  string clinic_id = 1;
+  string name = 2;
+  // ISO 3166-2 code of the jurisdiction whose holidays apply, for example "CA-QC".
+  string jurisdiction = 3;
+  // IANA time zone, for example "America/Toronto".
+  string time_zone = 4;
+}
+
+message CreateClinicResponse {}
+
+message SetWeeklyHoursRequest {
+  string clinic_id = 1;
+  // The first day the hours apply to, for example "2026-12-01".
+  string from = 2;
+  // The hours of each weekday the clinic opens, at most one entry per weekday. The clinic
+  // is closed on a weekday left out.
+  repeated OpeningHours hours = 3;
+}
+
+message SetWeeklyHoursResponse {}
+
+message OpeningHours {
+  Weekday weekday = 1;
+  // Clinic local time on a 24-hour clock, for example "08:00".
+  string opens = 2;
+  // Clinic local time on a 24-hour clock, after opens, for example "21:00".
+  string closes = 3;
+}
+
+enum Weekday {
+  WEEKDAY_UNSPECIFIED = 0;
+  WEEKDAY_MONDAY = 1;
+  WEEKDAY_TUESDAY = 2;
+  WEEKDAY_WEDNESDAY = 3;
+  WEEKDAY_THURSDAY = 4;
+  WEEKDAY_FRIDAY = 5;
+  WEEKDAY_SATURDAY = 6;
+  WEEKDAY_SUNDAY = 7;
+}

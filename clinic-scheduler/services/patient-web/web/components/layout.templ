@@ -1,32 +1,26 @@
 package components
 
-// LayoutView is the view model of the page layout, already localized.
+import "github.com/nicksnyder/go-i18n/v2/i18n"
+
+// LayoutView is the view model of the page layout.
 type LayoutView struct {
-	// Lang is the BCP 47 language tag of the page, for example "en".
-	Lang string
 	// Theme is the theme the patient picked, "light" or "dark", or "" to follow the
 	// device's colour scheme preference.
 	Theme string
-	// PortalName is the portal's name, shown in the header as the link to the home page.
-	PortalName string
-	// Title is the page title the browser shows.
-	Title string
-	// LanguageSwitch switches the page to the other language.
-	LanguageSwitch LanguageSwitchView
-	// ThemeSwitch switches the page's colour theme.
-	ThemeSwitch ThemeSwitchView
-	// Version labels the application version, for example "Version 1a46e7b".
+	// Path is the path of the current page.
+	Path string
+	// Version is the application version, for example "1a46e7b".
 	Version string
 }
 
 // Layout renders the document every patient portal page shares (head, stylesheet,
 // header with the portal name and the language and theme switches, footer with the
-// version) around the page's main content. Header, main, and footer share one centred
-// column (ADR 0019).
-templ Layout(v LayoutView) {
+// version) around the page's main content. titleID is the message the browser shows as the
+// page title. Header, main, and footer share one centred column (ADR 0019).
+templ Layout(l *i18n.Localizer, v LayoutView, titleID string) {
 	<!DOCTYPE html>
 	<html
-		lang={ v.Lang }
+		lang={ Message(l, "LanguageTag") }
 		if v.Theme != "" {
 			data-theme={ v.Theme }
 		}
@@ -34,16 +28,16 @@ templ Layout(v LayoutView) {
 		<head>
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
-			<title>{ v.Title }</title>
+			<title>{ Message(l, titleID) }</title>
 			<link rel="stylesheet" href="/static/app.css"/>
 		</head>
 		<body class="flex min-h-dvh flex-col bg-bg text-text">
 			<header class="border-b border-surface">
 				<div class="mx-auto flex max-w-[760px] flex-wrap items-center justify-between gap-4 px-6 py-4">
-					<a href="/" class="flex min-h-11 items-center text-lg font-semibold">{ v.PortalName }</a>
+					<a href="/" class="flex min-h-11 items-center text-lg font-semibold">{ Message(l, "PortalName") }</a>
 					<div class="flex flex-wrap items-center gap-3">
-						@LanguageSwitch(v.LanguageSwitch)
-						@ThemeSwitch(v.ThemeSwitch)
+						@LanguageSwitch(l, v.Path)
+						@ThemeSwitch(l, v.Theme, v.Path)
 					</div>
 				</div>
 			</header>
@@ -51,7 +45,7 @@ templ Layout(v LayoutView) {
 				{ children... }
 			</main>
 			<footer class="border-t border-surface">
-				<p class="mx-auto max-w-[760px] px-6 py-4 text-sm text-muted">{ v.Version }</p>
+				<p class="mx-auto max-w-[760px] px-6 py-4 text-sm text-muted">{ messageWith(l, "Version", map[string]string{"Version": v.Version}) }</p>
 			</footer>
 		</body>
 	</html>
