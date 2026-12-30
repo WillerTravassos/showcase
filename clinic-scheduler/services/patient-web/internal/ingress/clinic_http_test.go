@@ -110,6 +110,24 @@ func TestClinicPageNamesEveryWeekdayAndMonth(t *testing.T) {
 	}
 }
 
+func TestUnknownClinicIsNotFoundInThePatientsLanguage(t *testing.T) {
+	t.Parallel()
+
+	for _, code := range []connect.Code{connect.CodeNotFound, connect.CodeInvalidArgument} {
+		for language, want := range map[string]string{"en": "Clinic not found", "fr": "Clinique introuvable"} {
+			resp, logged := openClinic(t, language, nil, connect.NewError(code, "internal detail"))
+			page, err := goquery.NewDocumentFromReader(resp.Body)
+			require.NoError(t, err)
+			require.NoError(t, resp.Body.Close())
+
+			assert.Equal(t, http.StatusNotFound, resp.StatusCode)
+			assert.Equal(t, want, page.Find("main").Text(), "nothing but the message")
+			assert.Equal(t, want, page.Find("title").Text())
+			assert.Empty(t, logged, "a wrong address is not a failure")
+		}
+	}
+}
+
 func TestClinicPageFailsWhenADateCannotBeRead(t *testing.T) {
 	t.Parallel()
 

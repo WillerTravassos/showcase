@@ -49,3 +49,18 @@ func LookAtBookableDays(ctx context.Context, clinic string) ([]string, error) {
 
 	return days, nil
 }
+
+// OpenClinic opens the page of clinic, in English, whether or not the clinic exists.
+func OpenClinic(ctx context.Context, clinic string) (*LocalizedPage, error) {
+	client, err := http.New(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("open the page of %s: %w", clinic, err)
+	}
+
+	page, err := client.Get(ctx, patientPortalURL+"clinics/"+clinic)
+	if err != nil {
+		return nil, fmt.Errorf("open the page of %s: %w", clinic, err)
+	}
+
+	return localized(page), nil
+}
