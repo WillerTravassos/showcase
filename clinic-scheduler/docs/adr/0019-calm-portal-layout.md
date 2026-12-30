@@ -1,6 +1,6 @@
 # 0019. Calm layout for the patient portal
 
-Status: proposed
+Status: accepted
 Date: 2026-11-27
 
 ## Context
@@ -30,8 +30,9 @@ The patient portal uses direction A, "Calm": one quiet, centred column.
 - **Choices** (days, times, theme): the picked choice is filled `primary`; an open choice
   is `available` with `primary` text; an unavailable choice has a dashed `border`
   outline, `muted` text, and a word that says why (for example "Closed").
-- **Theme switch**: the three options sit together on `surface`; the picked one sits on
-  `bg`.
+- **Theme switch**: the three options sit together on `surface`; the picked one is filled
+  `primary` like every other choice. The preview shows it on `bg`, which is too close to
+  `surface` to see (WCAG 2.1 AA asks for 3:1 between control states).
 - **Status messages** (for example a held time): `accent-soft` background, an icon, and
   text; never colour alone (ADR 0013).
 

@@ -58,7 +58,7 @@ func TestHomeLabelsTheThemeSwitchInFrench(t *testing.T) {
 
 	body := homeBody(t, map[string]string{"Cookie": "lang=fr"})
 
-	assert.Contains(t, body, "<legend>Thème</legend>")
+	assert.Contains(t, body, ">Thème</legend>")
 	assert.Contains(t, body, `value="dark" aria-pressed="false">Sombre</button>`)
 }
 

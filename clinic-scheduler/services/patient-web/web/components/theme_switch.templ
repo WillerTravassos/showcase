@@ -26,11 +26,17 @@ type ThemeOption struct {
 // button is marked pressed for assistive technology.
 templ ThemeSwitch(v ThemeSwitchView) {
 	<form method="post" action="/preferences">
-		<fieldset>
-			<legend>{ v.Legend }</legend>
+		<fieldset class="flex gap-1 rounded-2xl bg-surface p-1">
+			<legend class="sr-only">{ v.Legend }</legend>
 			<input type="hidden" name="return" value={ v.Return }/>
 			for _, option := range v.Options {
-				<button type="submit" name="theme" value={ option.Value } aria-pressed={ strconv.FormatBool(option.Current) }>{ option.Label }</button>
+				<button
+					class="rounded-xl px-3 py-2 text-sm aria-pressed:bg-primary aria-pressed:text-on-primary"
+					type="submit"
+					name="theme"
+					value={ option.Value }
+					aria-pressed={ strconv.FormatBool(option.Current) }
+				>{ option.Label }</button>
 			}
 		</fieldset>
 	</form>
