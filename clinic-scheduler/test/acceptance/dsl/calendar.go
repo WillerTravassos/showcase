@@ -32,6 +32,12 @@ func MondaysToFridaysExcept(holiday func(time.Time) bool, first, last time.Time)
 	return days
 }
 
+// HolidaysOnMondaysToFridays returns the holidays from first to last, both included, that
+// are not on a weekend, each written as "2026-12-01".
+func HolidaysOnMondaysToFridays(holiday func(time.Time) bool, first, last time.Time) []string {
+	return MondaysToFridaysExcept(func(day time.Time) bool { return !holiday(day) }, first, last)
+}
+
 // QuebecHoliday reports whether day is one of the eight statutory holidays of the CNESST
 // (Quebec's labour standards board). It is written from the CNESST list, without the
 // calendar library the clinics use, so a mistake in one does not hide in the other.

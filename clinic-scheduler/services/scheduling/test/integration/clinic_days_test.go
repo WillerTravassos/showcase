@@ -203,6 +203,19 @@ func TestQuebecHolidaysAreNotBookable(t *testing.T) {
 	}
 }
 
+// Scenario: Holidays, example: Quebec lets the employer choose one of the two Easter days,
+// and the clinics close on Good Friday.
+func TestEasterMondayIsBookable(t *testing.T) {
+	t.Parallel()
+
+	s := startAt(t, "2027-03-01 09:00")
+	s.openPlateau(t)
+
+	statuses, _ := s.days(t)
+
+	assert.Equal(t, schedulingv1.DayStatus_DAY_STATUS_OPEN, statuses["2027-03-29"])
+}
+
 func TestTheServerSpanNamesTheClinic(t *testing.T) {
 	t.Parallel()
 
@@ -325,6 +338,12 @@ func TestInvalidRequestsAreRefused(t *testing.T) {
 	t.Parallel()
 
 	s := startAt(t, "2026-11-20 09:00")
+
+	_, listErr := s.queries.ListClinicDays(
+		t.Context(),
+		&schedulingv1.ListClinicDaysRequest{ClinicId: "Clinique Plateau"},
+	)
+	assert.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(listErr))
 
 	for name, change := range map[string]func(*schedulingv1.CreateClinicRequest){
 		"reference with spaces":    func(r *schedulingv1.CreateClinicRequest) { r.ClinicId = "Clinique Plateau" },

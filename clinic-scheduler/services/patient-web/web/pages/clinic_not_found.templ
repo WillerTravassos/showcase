@@ -1,0 +1,14 @@
+package pages
+
+import (
+	"github.com/WillerTravassos/showcase/clinic-scheduler/services/patient-web/web/components"
+	"github.com/nicksnyder/go-i18n/v2/i18n"
+)
+
+// ClinicNotFound tells the patient that no clinic has the reference they asked for. It
+// gives no hint about references.
+templ ClinicNotFound(l *i18n.Localizer, layout components.LayoutView) {
+	@components.Layout(l, layout, "ClinicNotFound") {
+		<h1>{ components.Message(l, "ClinicNotFound") }</h1>
+	}
+}

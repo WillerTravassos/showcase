@@ -26,6 +26,15 @@ func (h *Handler) clinic(w http.ResponseWriter, r *http.Request) {
 	trace.SpanFromContext(ctx).SetAttributes(attribute.String(clinicIDKey, id))
 
 	listed, err := h.clinics.ListClinicDays(ctx, &schedulingv1.ListClinicDaysRequest{ClinicId: id})
+
+	// The reference is all the request holds, so an invalid one names no clinic.
+	if code := connect.CodeOf(err); code == connect.CodeNotFound || code == connect.CodeInvalidArgument {
+		page := pages.ClinicNotFound(h.localizer(r), h.layoutView(r))
+		h.render(ctx, w, "render clinic not found page", http.StatusNotFound, page)
+
+		return
+	}
+
 	if err != nil {
 		h.fail(ctx, w, "list clinic days", connect.CodeOf(err).String(), http.StatusBadGateway, err)
 
@@ -40,7 +49,7 @@ func (h *Handler) clinic(w http.ResponseWriter, r *http.Request) {
 	}
 
 	view := pages.ClinicView{Layout: h.layoutView(r), ClinicName: listed.GetClinicName(), Days: days}
-	h.render(ctx, w, "render clinic page", pages.Clinic(h.localizer(r), view))
+	h.render(ctx, w, "render clinic page", http.StatusOK, pages.Clinic(h.localizer(r), view))
 }
 
 // dayViews maps the days of a clinic to the page's.
