@@ -1,6 +1,7 @@
 # 0010. Booking flow as a versioned directed acyclic graph
 
-Status: accepted
+Status: accepted; the first step, and when a session pins its flow version, are superseded by
+[0021](0021-clinic-selection-starts-the-flow.md)
 Date: 2026-11-08
 
 ## Context

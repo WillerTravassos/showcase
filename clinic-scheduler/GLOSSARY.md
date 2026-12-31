@@ -51,9 +51,9 @@ only with the user's agreement.
 | Clinic appointment | A confirmed booking that ties a patient, a clinic, a room, a staff member, and a slot together. |
 | Follow-up call | A phone appointment between a patient and a doctor, booked by the patient after the test results of a clinic appointment arrive. |
 | Booking flow | The ordered set of steps a patient goes through to book a clinic appointment, modelled as a directed acyclic graph. |
-| Step | One screen of the booking flow (slot selection, personal questionnaire, health questionnaire, test selection, confirmation). Declares the steps it depends on. |
-| Flow version | A published, immutable arrangement of the booking flow for one clinic. A booking session stays on the version it started with. |
-| Booking session | One patient's progress through the booking flow, from slot selection to confirmation or expiry. |
+| Step | One screen of the booking flow (clinic selection, slot selection, personal questionnaire, health questionnaire, test selection, confirmation). Declares the steps it depends on. |
+| Flow version | A published, immutable arrangement of the booking flow for one clinic. A booking session stays on the version that was current when the patient chose the clinic. |
+| Booking session | One patient's progress through the booking flow, from clinic selection to confirmation or expiry. |
 | Questionnaire | A set of questions the patient answers during booking: personal (pre-filled from the profile) or health (never pre-filled). |
 | Test | A laboratory test a patient can choose during booking. |
 | Eligibility rule | A rule that turns health questionnaire answers into the tests a patient may select. Versioned per clinic. |

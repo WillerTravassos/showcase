@@ -20,11 +20,26 @@ func TodayInMontreal() (time.Time, error) {
 // neither on a weekend nor a holiday, each written as "2026-12-01". holiday is the calendar
 // of the clinic's jurisdiction, for example [QuebecHoliday].
 func MondaysToFridaysExcept(holiday func(time.Time) bool, first, last time.Time) []string {
+	return daysExcept(func(day time.Time) bool {
+		return day.Weekday() == time.Saturday || day.Weekday() == time.Sunday || holiday(day)
+	}, first, last)
+}
+
+// TuesdaysToSaturdaysExcept does what [MondaysToFridaysExcept] does, for a clinic closed on
+// Sundays and Mondays.
+func TuesdaysToSaturdaysExcept(holiday func(time.Time) bool, first, last time.Time) []string {
+	return daysExcept(func(day time.Time) bool {
+		return day.Weekday() == time.Sunday || day.Weekday() == time.Monday || holiday(day)
+	}, first, last)
+}
+
+// daysExcept returns the days from first to last, both included, that are not closed, each
+// written as "2026-12-01".
+func daysExcept(closed func(time.Time) bool, first, last time.Time) []string {
 	var days []string
 
 	for day := first; !day.After(last); day = day.AddDate(0, 0, 1) {
-		weekend := day.Weekday() == time.Saturday || day.Weekday() == time.Sunday
-		if !weekend && !holiday(day) {
+		if !closed(day) {
 			days = append(days, day.Format(time.DateOnly))
 		}
 	}

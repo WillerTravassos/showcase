@@ -26,6 +26,9 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// ClinicQueryServiceListClinicsProcedure is the procedure name of the ClinicQueryService's
+	// ListClinics RPC.
+	ClinicQueryServiceListClinicsProcedure = "/scheduling.v1.ClinicQueryService/ListClinics"
 	// ClinicQueryServiceListClinicDaysProcedure is the procedure name of the ClinicQueryService's
 	// ListClinicDays RPC.
 	ClinicQueryServiceListClinicDaysProcedure = "/scheduling.v1.ClinicQueryService/ListClinicDays"
@@ -38,6 +41,14 @@ const (
 )
 
 var (
+	clinicQueryServiceListClinicsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_scheduling_v1_clinic_proto.Services().ByName("ClinicQueryService").Methods().ByName("ListClinics"),
+			Procedure:        ClinicQueryServiceListClinicsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 	clinicQueryServiceListClinicDaysSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType:       connect.StreamTypeUnary,
@@ -50,6 +61,8 @@ var (
 
 // ClinicQueryServiceClient is a client for the scheduling.v1.ClinicQueryService service.
 type ClinicQueryServiceClient interface {
+	// ListClinics returns every clinic, in name order.
+	ListClinics(context.Context, *v1.ListClinicsRequest) (*v1.ListClinicsResponse, error)
 	// ListClinicDays returns every day from today to 45 days ahead, in the clinic's time
 	// zone, and whether each can be booked. An unknown clinic answers NOT_FOUND.
 	ListClinicDays(context.Context, *v1.ListClinicDaysRequest) (*v1.ListClinicDaysResponse, error)
@@ -63,6 +76,8 @@ func NewClinicQueryServiceClient(client *connect.Client) ClinicQueryServiceClien
 
 // ClinicQueryServiceHandler is an implementation of the scheduling.v1.ClinicQueryService service.
 type ClinicQueryServiceHandler interface {
+	// ListClinics returns every clinic, in name order.
+	ListClinics(context.Context, *v1.ListClinicsRequest) (*v1.ListClinicsResponse, error)
 	// ListClinicDays returns every day from today to 45 days ahead, in the clinic's time
 	// zone, and whether each can be booked. An unknown clinic answers NOT_FOUND.
 	ListClinicDays(context.Context, *v1.ListClinicDaysRequest) (*v1.ListClinicDaysResponse, error)
@@ -73,6 +88,7 @@ type ClinicQueryServiceHandler interface {
 func RegisterClinicQueryServiceHandler(server *connect.Server, svc ClinicQueryServiceHandler) {
 	adapter := clinicQueryServiceHandler{svc: svc}
 	server.Register(
+		connect.Method{Spec: clinicQueryServiceListClinicsSpec(), Handler: adapter.listClinics},
 		connect.Method{Spec: clinicQueryServiceListClinicDaysSpec(), Handler: adapter.listClinicDays},
 	)
 }
@@ -80,12 +96,24 @@ func RegisterClinicQueryServiceHandler(server *connect.Server, svc ClinicQuerySe
 // UnimplementedClinicQueryServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedClinicQueryServiceHandler struct{}
 
+func (UnimplementedClinicQueryServiceHandler) ListClinics(context.Context, *v1.ListClinicsRequest) (*v1.ListClinicsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "scheduling.v1.ClinicQueryService.ListClinics is not implemented")
+}
+
 func (UnimplementedClinicQueryServiceHandler) ListClinicDays(context.Context, *v1.ListClinicDaysRequest) (*v1.ListClinicDaysResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "scheduling.v1.ClinicQueryService.ListClinicDays is not implemented")
 }
 
 type clinicQueryServiceClient struct {
 	client *connect.Client
+}
+
+func (c *clinicQueryServiceClient) ListClinics(ctx context.Context, req *v1.ListClinicsRequest) (*v1.ListClinicsResponse, error) {
+	var res v1.ListClinicsResponse
+	if err := c.client.CallUnary(ctx, clinicQueryServiceListClinicsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 func (c *clinicQueryServiceClient) ListClinicDays(ctx context.Context, req *v1.ListClinicDaysRequest) (*v1.ListClinicDaysResponse, error) {
@@ -97,6 +125,18 @@ func (c *clinicQueryServiceClient) ListClinicDays(ctx context.Context, req *v1.L
 }
 
 type clinicQueryServiceHandler struct{ svc ClinicQueryServiceHandler }
+
+func (h clinicQueryServiceHandler) listClinics(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListClinicsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListClinics(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
 
 func (h clinicQueryServiceHandler) listClinicDays(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
 	var req v1.ListClinicDaysRequest

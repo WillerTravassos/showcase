@@ -40,3 +40,15 @@ func TestBookableDaysPassAccessibilityChecksInBothThemes(t *testing.T) {
 		assert.Empty(t, violations, "the bookable days should have no WCAG 2.1 AA violation in the %s theme", theme)
 	}
 }
+
+// Every page a patient visits passes the same checks (AGENTS.md, "Accessibility").
+func TestClinicSelectionPassesAccessibilityChecksInBothThemes(t *testing.T) {
+	t.Parallel()
+
+	for _, theme := range []dsl.Theme{dsl.LightTheme, dsl.DarkTheme} {
+		violations, err := dsl.CheckClinicSelectionAccessibility(t.Context(), theme)
+
+		require.NoError(t, err, "the clinic selection should be checked in the %s theme", theme)
+		assert.Empty(t, violations, "the clinic selection should have no WCAG 2.1 AA violation in the %s theme", theme)
+	}
+}

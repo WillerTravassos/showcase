@@ -46,6 +46,7 @@ func NewHandler(
 	h := &Handler{logger: logger, catalogue: catalogue, version: version, clinics: clinics}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", h.home)
+	mux.HandleFunc("GET /clinics", h.clinicSelection)
 	mux.HandleFunc("GET /clinics/{clinic}", h.clinic)
 	mux.HandleFunc("POST /preferences", h.savePreferences)
 	mux.Handle("GET /static/", http.FileServerFS(web.Static))

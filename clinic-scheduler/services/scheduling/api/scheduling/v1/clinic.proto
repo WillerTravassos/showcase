@@ -7,6 +7,10 @@ option go_package = "github.com/WillerTravassos/showcase/clinic-scheduler/servic
 // ClinicQueryService answers questions about clinics and never changes one. The portals
 // that anyone can open call only this service.
 service ClinicQueryService {
+  // ListClinics returns every clinic, in name order.
+  rpc ListClinics(ListClinicsRequest) returns (ListClinicsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
   // ListClinicDays returns every day from today to 45 days ahead, in the clinic's time
   // zone, and whether each can be booked. An unknown clinic answers NOT_FOUND.
   rpc ListClinicDays(ListClinicDaysRequest) returns (ListClinicDaysResponse) {
@@ -25,6 +29,19 @@ service ClinicCommandService {
   rpc SetWeeklyHours(SetWeeklyHoursRequest) returns (SetWeeklyHoursResponse) {
     option idempotency_level = IDEMPOTENT;
   }
+}
+
+message ListClinicsRequest {}
+
+message ListClinicsResponse {
+  repeated ClinicSummary clinics = 1;
+}
+
+// ClinicSummary is what a patient needs to choose a clinic.
+message ClinicSummary {
+  // The clinic's reference, for example "clinique-plateau".
+  string clinic_id = 1;
+  string name = 2;
 }
 
 message ListClinicDaysRequest {

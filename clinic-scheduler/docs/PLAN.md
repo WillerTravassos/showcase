@@ -13,11 +13,12 @@ by the user. Terms follow `GLOSSARY.md`; decisions are in `docs/adr/`.
 
 ## Ticket status
 
-Tickets exist only for epics 0 and 1: drafts 001 to 013 in `clinic-scheduler/tickets/`
-(gitignored, not yet published). Story 0.2 is split into tickets 002 and 003, story 1.3
-into 007 and 008, and ticket 005 (outbox relay and NATS package) is a prefactor for
-story 1.2. Create tickets for epic 2 onwards once the work in epics 0 and 1 completes,
-answering the open questions below for the stories they block first.
+Tickets exist only for epics 0 and 1, as GitHub issues with a copy in
+`clinic-scheduler/tickets/` (gitignored). Stories 1.10 and 1.11 have none yet. Story 0.2
+is split into tickets 002 and 003, story 1.3 into 007 and 008, and ticket 005 (outbox
+relay and NATS package) is a prefactor for story 1.2. Create tickets for epic 2 onwards
+once the work in epics 0 and 1 completes, answering the open questions below for the
+stories they block first.
 
 ## Decisions
 
@@ -32,7 +33,7 @@ answering the open questions below for the stories they block first.
 | Event delivery | Transactional outbox, Go relay, NATS KV lease | 0007 |
 | Messaging | NATS JetStream, CloudEvents headers, NACK, DLQ per stream | 0008 |
 | Slot hold | NATS KV with TTL, Postgres exclusion constraints | 0009 |
-| Booking flow | `internal/dag`, versioned per clinic | 0010 |
+| Booking flow | `internal/dag`, versioned per clinic, clinic selection first | 0010, 0021 |
 | Networking | Cilium CNI and Gateway API | 0011 |
 | Mesh and certificates | Linkerd edge, cert-manager, trust-manager | 0012 |
 | Theme | Indigo and rose, light and dark, WCAG 2.1 AA | 0013 |
@@ -59,8 +60,10 @@ touches.
 
 Answer before the stories that depend on them reach ticket stage.
 
-- **Cancel and reschedule**: can a patient cancel or reschedule a clinic appointment,
-  and until when? Affects 1.7, 5.3, 6.5.
+- **Cancel and reschedule**: a clinic appointment can be cancelled (1.11). By the patient,
+  the clinic, or both, and until when? Can it also be rescheduled? Affects 1.11, 5.3, 6.5.
+- **Passed appointment**: does a clinic appointment stop being upcoming when its slot starts
+  or when it ends? Affects 1.7, 1.10.
 - **Minors**: Quebec law covers consent of minors under 14 (TGV P06.11). Is booking
   refused under 14, or does it need a guardian? Affects 1.3, 4.6.
 - **Leave over booked appointments**: when an admin records leave over a staff member's
@@ -120,7 +123,7 @@ As a patient, I want to see the free times of a clinic on a day, so that I can p
   outbox relay and NATS.
 - The seeder creates staff shifts.
 - Adds `internal/tempotest`, the Tempo trace helper for acceptance tests.
-- Depends on: 1.1. Services: `scheduling`, `booking`, `patient-web`, `seeder`.
+- Depends on: 1.1, 1.9. Services: `scheduling`, `booking`, `patient-web`, `seeder`.
   ADRs: 0007, 0008, 0009.
 
 ### 1.3 Patient registers and signs in
@@ -155,8 +158,9 @@ As a patient, I want to confirm my held slot, so that my appointment is booked.
 
 ### 1.7 Patient sees their upcoming appointments
 As a patient, I want to see my booked appointments, so that I know where and when to go.
-- Rules: a patient sees only their own appointments; another patient's appointment
-  answers "not found"; each view emits an audit event.
+- Rules: a patient sees only their own appointments, at most one of them upcoming
+  (1.10); another patient's appointment answers "not found"; each view emits an audit
+  event.
 - TGV: P09.03, P09.04, P11.11.
 - Depends on: 1.6. Services: `booking`, `patient-web`.
 
@@ -166,6 +170,33 @@ shows up without clicking through it.
 - Rules: per `docs/standards/k6.md`; thresholds on error rate, latency percentiles, and
   checks.
 - Depends on: 1.6. Services: k6. ADR: 0014.
+
+### 1.9 Patient starts booking from the home page
+As a patient, I want to start booking from the home page and choose a clinic and a day, so
+that I can book without knowing a clinic's address.
+- Comes before 1.2.
+- Rules: the home page has a "Book appointment" button; the clinic is chosen first, then the
+  day; the days form a calendar on tablet and desktop, with weeks starting on Sunday, and
+  stay tiles on phones; only a bookable day can be picked.
+- The seeder creates a second Quebec clinic.
+- TGV: P11.15.
+- Depends on: 1.1. Services: `scheduling`, `patient-web`, `seeder`. ADRs: 0019, 0021.
+
+### 1.10 Patient has one upcoming clinic appointment at a time
+As the clinic, I want a patient to have one upcoming clinic appointment at a time, so that
+places stay free for others.
+- Rules: a patient with an upcoming clinic appointment cannot book another, at any clinic,
+  until it is cancelled or has passed; the home page then does not offer booking; the server
+  refuses it too, even when two confirmations arrive at the same moment. Follow-up calls do
+  not count.
+- Depends on: 1.7. Services: `booking`, `patient-web`.
+
+### 1.11 Clinic appointment is cancelled
+As a patient, I want to cancel an appointment I cannot attend, so that I can book another
+and the place goes to someone else.
+- Rules: a cancelled appointment frees its slot and lets the patient book again; see the
+  open question on who cancels and until when.
+- Depends on: 1.7. Services: `booking`, `patient-web`.
 
 ## Epic 2: Scheduling administration
 
@@ -282,14 +313,15 @@ As a developer, I want `internal/dag` to validate graphs and find the next step,
 the booking flow can be rearranged safely.
 - Rules: rejects cycles, unreachable steps, more than one start, and unmet dependencies;
   `Next` follows branch predicates. Public API names are domain language.
-- Depends on: 0.1. Services: none (library). ADR: 0010.
+- Depends on: 0.1. Services: none (library). ADRs: 0010, 0021.
 
 ### 4.2 Booking follows the clinic's flow version
 As a patient, I want the booking screens to come in the clinic's order, so that I finish
 booking the way the clinic set it up.
-- Rules: every clinic starts with the default version; a session keeps the version it
-  started with; each step emits `ops.booking.flow.<step>.<event>`.
-- Depends on: 4.1, 1.6. Services: `booking`, `patient-web`. ADR: 0010.
+- Rules: choosing the clinic is the first step of every flow; every clinic starts with the
+  default version; a session keeps the version that was current when the patient chose the
+  clinic; each step emits `ops.booking.flow.<step>.<event>`.
+- Depends on: 4.1, 1.6, 1.9. Services: `booking`, `patient-web`. ADRs: 0010, 0021.
 
 ### 4.3 Personal questionnaire pre-fills from the profile
 As a patient, I want my details filled in for me, so that booking is quick.
@@ -326,8 +358,8 @@ stay in control.
 ### 4.7 Admin rearranges the booking flow
 As an admin, I want to reorder a clinic's booking steps and publish them, so that the
 clinic can adapt its process.
-- Rules: steps move up or down and optional steps toggle; invalid arrangements show the
-  validation errors; publishing creates a new version.
+- Rules: steps move up or down, except clinic selection, and optional steps toggle;
+  invalid arrangements show the validation errors; publishing creates a new version.
 - Depends on: 4.2, 2.1. Services: `booking`, `admin-web`.
 
 ### 4.8 Admin edits eligibility rules

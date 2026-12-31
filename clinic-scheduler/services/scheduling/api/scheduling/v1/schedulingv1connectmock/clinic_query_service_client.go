@@ -114,3 +114,71 @@ func (_c *ClinicQueryServiceClient_ListClinicDays_Call) RunAndReturn(run func(co
 	_c.Call.Return(run)
 	return _c
 }
+
+// ListClinics provides a mock function for the type ClinicQueryServiceClient
+func (_mock *ClinicQueryServiceClient) ListClinics(context1 context.Context, listClinicsRequest *schedulingv1.ListClinicsRequest) (*schedulingv1.ListClinicsResponse, error) {
+	ret := _mock.Called(context1, listClinicsRequest)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListClinics")
+	}
+
+	var r0 *schedulingv1.ListClinicsResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *schedulingv1.ListClinicsRequest) (*schedulingv1.ListClinicsResponse, error)); ok {
+		return returnFunc(context1, listClinicsRequest)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, *schedulingv1.ListClinicsRequest) *schedulingv1.ListClinicsResponse); ok {
+		r0 = returnFunc(context1, listClinicsRequest)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*schedulingv1.ListClinicsResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, *schedulingv1.ListClinicsRequest) error); ok {
+		r1 = returnFunc(context1, listClinicsRequest)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// ClinicQueryServiceClient_ListClinics_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListClinics'
+type ClinicQueryServiceClient_ListClinics_Call struct {
+	*mock.Call
+}
+
+// ListClinics is a helper method to define mock.On call
+//   - context1 context.Context
+//   - listClinicsRequest *schedulingv1.ListClinicsRequest
+func (_e *ClinicQueryServiceClient_Expecter) ListClinics(context1 any, listClinicsRequest any) *ClinicQueryServiceClient_ListClinics_Call {
+	return &ClinicQueryServiceClient_ListClinics_Call{Call: _e.mock.On("ListClinics", context1, listClinicsRequest)}
+}
+
+func (_c *ClinicQueryServiceClient_ListClinics_Call) Run(run func(context1 context.Context, listClinicsRequest *schedulingv1.ListClinicsRequest)) *ClinicQueryServiceClient_ListClinics_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 *schedulingv1.ListClinicsRequest
+		if args[1] != nil {
+			arg1 = args[1].(*schedulingv1.ListClinicsRequest)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *ClinicQueryServiceClient_ListClinics_Call) Return(listClinicsResponse *schedulingv1.ListClinicsResponse, err error) *ClinicQueryServiceClient_ListClinics_Call {
+	_c.Call.Return(listClinicsResponse, err)
+	return _c
+}
+
+func (_c *ClinicQueryServiceClient_ListClinics_Call) RunAndReturn(run func(context1 context.Context, listClinicsRequest *schedulingv1.ListClinicsRequest) (*schedulingv1.ListClinicsResponse, error)) *ClinicQueryServiceClient_ListClinics_Call {
+	_c.Call.Return(run)
+	return _c
+}

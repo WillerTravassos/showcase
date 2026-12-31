@@ -14,5 +14,6 @@ type HomeView struct {
 templ Home(l *i18n.Localizer, v HomeView) {
 	@components.Layout(l, v.Layout, "PortalName") {
 		<h1>{ components.Message(l, "PortalName") }</h1>
+		@components.MainAction(l, "/clinics", "BookAppointment")
 	}
 }
