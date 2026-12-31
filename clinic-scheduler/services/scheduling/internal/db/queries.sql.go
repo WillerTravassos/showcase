@@ -49,6 +49,37 @@ func (q *Queries) GetClinic(ctx context.Context, id string) (GetClinicRow, error
 	return i, err
 }
 
+const listClinics = `-- name: ListClinics :many
+SELECT id, (state ->> 'name')::text AS name
+FROM clinic
+ORDER BY name, id
+`
+
+type ListClinicsRow struct {
+	ID   string
+	Name string
+}
+
+func (q *Queries) ListClinics(ctx context.Context) ([]ListClinicsRow, error) {
+	rows, err := q.db.Query(ctx, listClinics)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListClinicsRow
+	for rows.Next() {
+		var i ListClinicsRow
+		if err := rows.Scan(&i.ID, &i.Name); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listEvents = `-- name: ListEvents :many
 SELECT type, payload
 FROM event

@@ -1,0 +1,22 @@
+package components
+
+// ClinicOption is one clinic the patient can choose.
+type ClinicOption struct {
+	// ID is the clinic's reference, for example "clinique-plateau".
+	ID   string
+	Name string
+}
+
+// ClinicList renders one link per clinic, to the days it can be booked.
+templ ClinicList(clinics []ClinicOption) {
+	<ul class="flex flex-col gap-2 rounded-2xl bg-surface p-6">
+		for _, clinic := range clinics {
+			<li>
+				<a
+					class="flex min-h-12 items-center rounded-xl bg-available px-4 py-3 font-semibold text-primary"
+					href={ "/clinics/" + clinic.ID }
+				>{ clinic.Name }</a>
+			</li>
+		}
+	</ul>
+}

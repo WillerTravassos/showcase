@@ -1,0 +1,20 @@
+package pages
+
+import (
+	"github.com/WillerTravassos/showcase/clinic-scheduler/services/patient-web/web/components"
+	"github.com/nicksnyder/go-i18n/v2/i18n"
+)
+
+// ClinicSelectionView is the view model of the page where a patient chooses a clinic.
+type ClinicSelectionView struct {
+	Layout  components.LayoutView
+	Clinics []components.ClinicOption
+}
+
+// ClinicSelection renders the first step of booking: choosing the clinic (ADR 0021).
+templ ClinicSelection(l *i18n.Localizer, v ClinicSelectionView) {
+	@components.Layout(l, v.Layout, "ChooseClinic") {
+		<h1>{ components.Message(l, "ChooseClinic") }</h1>
+		@components.ClinicList(v.Clinics)
+	}
+}

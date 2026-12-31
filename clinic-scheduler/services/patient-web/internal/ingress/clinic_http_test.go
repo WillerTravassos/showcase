@@ -34,20 +34,32 @@ func openClinic(
 ) (*http.Response, string) {
 	t.Helper()
 
-	catalogue, catalogueErr := web.Catalogue()
-	require.NoError(t, catalogueErr)
-
 	clinics := schedulingv1connectmock.NewClinicQueryServiceClient(t)
 	clinics.EXPECT().
 		ListClinicDays(mock.Anything, &schedulingv1.ListClinicDaysRequest{ClinicId: "clinique-plateau"}).
 		Return(days, err)
+
+	return openPage(t, "/clinics/clinique-plateau", language, clinics)
+}
+
+// openPage opens the page at path in language, with scheduling answering through clinics.
+// It returns the response and what the portal logged.
+func openPage(
+	t *testing.T,
+	path, language string,
+	clinics *schedulingv1connectmock.ClinicQueryServiceClient,
+) (*http.Response, string) {
+	t.Helper()
+
+	catalogue, err := web.Catalogue()
+	require.NoError(t, err)
 
 	var logged bytes.Buffer
 
 	logger := slog.New(logctx.NewHandler(slog.NewJSONHandler(&logged, nil)))
 	handler := ingress.NewHandler(logger, catalogue, "1.2.3", clinics, noop.NewTracerProvider())
 
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/clinics/clinique-plateau", nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 	req.Header.Set("Accept-Language", language)
 
 	rec := httptest.NewRecorder()

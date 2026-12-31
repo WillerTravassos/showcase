@@ -141,6 +141,140 @@ func (Weekday) EnumDescriptor() ([]byte, []int) {
 	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{1}
 }
 
+type ListClinicsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListClinicsRequest) Reset() {
+	*x = ListClinicsRequest{}
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListClinicsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListClinicsRequest) ProtoMessage() {}
+
+func (x *ListClinicsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListClinicsRequest.ProtoReflect.Descriptor instead.
+func (*ListClinicsRequest) Descriptor() ([]byte, []int) {
+	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{0}
+}
+
+type ListClinicsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Clinics       []*ClinicSummary       `protobuf:"bytes,1,rep,name=clinics,proto3" json:"clinics,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListClinicsResponse) Reset() {
+	*x = ListClinicsResponse{}
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListClinicsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListClinicsResponse) ProtoMessage() {}
+
+func (x *ListClinicsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListClinicsResponse.ProtoReflect.Descriptor instead.
+func (*ListClinicsResponse) Descriptor() ([]byte, []int) {
+	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ListClinicsResponse) GetClinics() []*ClinicSummary {
+	if x != nil {
+		return x.Clinics
+	}
+	return nil
+}
+
+// ClinicSummary is what a patient needs to choose a clinic.
+type ClinicSummary struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The clinic's reference, for example "clinique-plateau".
+	ClinicId      string `protobuf:"bytes,1,opt,name=clinic_id,json=clinicId,proto3" json:"clinic_id,omitempty"`
+	Name          string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClinicSummary) Reset() {
+	*x = ClinicSummary{}
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClinicSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClinicSummary) ProtoMessage() {}
+
+func (x *ClinicSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClinicSummary.ProtoReflect.Descriptor instead.
+func (*ClinicSummary) Descriptor() ([]byte, []int) {
+	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ClinicSummary) GetClinicId() string {
+	if x != nil {
+		return x.ClinicId
+	}
+	return ""
+}
+
+func (x *ClinicSummary) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 type ListClinicDaysRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The clinic's reference, for example "clinique-plateau".
@@ -151,7 +285,7 @@ type ListClinicDaysRequest struct {
 
 func (x *ListClinicDaysRequest) Reset() {
 	*x = ListClinicDaysRequest{}
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[0]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -163,7 +297,7 @@ func (x *ListClinicDaysRequest) String() string {
 func (*ListClinicDaysRequest) ProtoMessage() {}
 
 func (x *ListClinicDaysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[0]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -176,7 +310,7 @@ func (x *ListClinicDaysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListClinicDaysRequest.ProtoReflect.Descriptor instead.
 func (*ListClinicDaysRequest) Descriptor() ([]byte, []int) {
-	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{0}
+	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListClinicDaysRequest) GetClinicId() string {
@@ -197,7 +331,7 @@ type ListClinicDaysResponse struct {
 
 func (x *ListClinicDaysResponse) Reset() {
 	*x = ListClinicDaysResponse{}
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[1]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -209,7 +343,7 @@ func (x *ListClinicDaysResponse) String() string {
 func (*ListClinicDaysResponse) ProtoMessage() {}
 
 func (x *ListClinicDaysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[1]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -222,7 +356,7 @@ func (x *ListClinicDaysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListClinicDaysResponse.ProtoReflect.Descriptor instead.
 func (*ListClinicDaysResponse) Descriptor() ([]byte, []int) {
-	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{1}
+	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListClinicDaysResponse) GetClinicName() string {
@@ -250,7 +384,7 @@ type ClinicDay struct {
 
 func (x *ClinicDay) Reset() {
 	*x = ClinicDay{}
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[2]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -262,7 +396,7 @@ func (x *ClinicDay) String() string {
 func (*ClinicDay) ProtoMessage() {}
 
 func (x *ClinicDay) ProtoReflect() protoreflect.Message {
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[2]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -275,7 +409,7 @@ func (x *ClinicDay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClinicDay.ProtoReflect.Descriptor instead.
 func (*ClinicDay) Descriptor() ([]byte, []int) {
-	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{2}
+	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ClinicDay) GetDate() string {
@@ -308,7 +442,7 @@ type CreateClinicRequest struct {
 
 func (x *CreateClinicRequest) Reset() {
 	*x = CreateClinicRequest{}
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[3]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -320,7 +454,7 @@ func (x *CreateClinicRequest) String() string {
 func (*CreateClinicRequest) ProtoMessage() {}
 
 func (x *CreateClinicRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[3]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -333,7 +467,7 @@ func (x *CreateClinicRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateClinicRequest.ProtoReflect.Descriptor instead.
 func (*CreateClinicRequest) Descriptor() ([]byte, []int) {
-	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{3}
+	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CreateClinicRequest) GetClinicId() string {
@@ -372,7 +506,7 @@ type CreateClinicResponse struct {
 
 func (x *CreateClinicResponse) Reset() {
 	*x = CreateClinicResponse{}
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[4]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -384,7 +518,7 @@ func (x *CreateClinicResponse) String() string {
 func (*CreateClinicResponse) ProtoMessage() {}
 
 func (x *CreateClinicResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[4]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -397,7 +531,7 @@ func (x *CreateClinicResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateClinicResponse.ProtoReflect.Descriptor instead.
 func (*CreateClinicResponse) Descriptor() ([]byte, []int) {
-	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{4}
+	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{7}
 }
 
 type SetWeeklyHoursRequest struct {
@@ -414,7 +548,7 @@ type SetWeeklyHoursRequest struct {
 
 func (x *SetWeeklyHoursRequest) Reset() {
 	*x = SetWeeklyHoursRequest{}
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[5]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -426,7 +560,7 @@ func (x *SetWeeklyHoursRequest) String() string {
 func (*SetWeeklyHoursRequest) ProtoMessage() {}
 
 func (x *SetWeeklyHoursRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[5]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -439,7 +573,7 @@ func (x *SetWeeklyHoursRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetWeeklyHoursRequest.ProtoReflect.Descriptor instead.
 func (*SetWeeklyHoursRequest) Descriptor() ([]byte, []int) {
-	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{5}
+	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SetWeeklyHoursRequest) GetClinicId() string {
@@ -471,7 +605,7 @@ type SetWeeklyHoursResponse struct {
 
 func (x *SetWeeklyHoursResponse) Reset() {
 	*x = SetWeeklyHoursResponse{}
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[6]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -483,7 +617,7 @@ func (x *SetWeeklyHoursResponse) String() string {
 func (*SetWeeklyHoursResponse) ProtoMessage() {}
 
 func (x *SetWeeklyHoursResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[6]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -496,7 +630,7 @@ func (x *SetWeeklyHoursResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetWeeklyHoursResponse.ProtoReflect.Descriptor instead.
 func (*SetWeeklyHoursResponse) Descriptor() ([]byte, []int) {
-	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{6}
+	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{9}
 }
 
 type OpeningHours struct {
@@ -512,7 +646,7 @@ type OpeningHours struct {
 
 func (x *OpeningHours) Reset() {
 	*x = OpeningHours{}
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[7]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -524,7 +658,7 @@ func (x *OpeningHours) String() string {
 func (*OpeningHours) ProtoMessage() {}
 
 func (x *OpeningHours) ProtoReflect() protoreflect.Message {
-	mi := &file_scheduling_v1_clinic_proto_msgTypes[7]
+	mi := &file_scheduling_v1_clinic_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -537,7 +671,7 @@ func (x *OpeningHours) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OpeningHours.ProtoReflect.Descriptor instead.
 func (*OpeningHours) Descriptor() ([]byte, []int) {
-	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{7}
+	return file_scheduling_v1_clinic_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *OpeningHours) GetWeekday() Weekday {
@@ -565,7 +699,13 @@ var File_scheduling_v1_clinic_proto protoreflect.FileDescriptor
 
 const file_scheduling_v1_clinic_proto_rawDesc = "" +
 	"\n" +
-	"\x1ascheduling/v1/clinic.proto\x12\rscheduling.v1\"4\n" +
+	"\x1ascheduling/v1/clinic.proto\x12\rscheduling.v1\"\x14\n" +
+	"\x12ListClinicsRequest\"M\n" +
+	"\x13ListClinicsResponse\x126\n" +
+	"\aclinics\x18\x01 \x03(\v2\x1c.scheduling.v1.ClinicSummaryR\aclinics\"@\n" +
+	"\rClinicSummary\x12\x1b\n" +
+	"\tclinic_id\x18\x01 \x01(\tR\bclinicId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"4\n" +
 	"\x15ListClinicDaysRequest\x12\x1b\n" +
 	"\tclinic_id\x18\x01 \x01(\tR\bclinicId\"g\n" +
 	"\x16ListClinicDaysResponse\x12\x1f\n" +
@@ -603,8 +743,9 @@ const file_scheduling_v1_clinic_proto_rawDesc = "" +
 	"\x10WEEKDAY_THURSDAY\x10\x04\x12\x12\n" +
 	"\x0eWEEKDAY_FRIDAY\x10\x05\x12\x14\n" +
 	"\x10WEEKDAY_SATURDAY\x10\x06\x12\x12\n" +
-	"\x0eWEEKDAY_SUNDAY\x10\a2x\n" +
-	"\x12ClinicQueryService\x12b\n" +
+	"\x0eWEEKDAY_SUNDAY\x10\a2\xd3\x01\n" +
+	"\x12ClinicQueryService\x12Y\n" +
+	"\vListClinics\x12!.scheduling.v1.ListClinicsRequest\x1a\".scheduling.v1.ListClinicsResponse\"\x03\x90\x02\x01\x12b\n" +
 	"\x0eListClinicDays\x12$.scheduling.v1.ListClinicDaysRequest\x1a%.scheduling.v1.ListClinicDaysResponse\"\x03\x90\x02\x012\xd3\x01\n" +
 	"\x14ClinicCommandService\x12W\n" +
 	"\fCreateClinic\x12\".scheduling.v1.CreateClinicRequest\x1a#.scheduling.v1.CreateClinicResponse\x12b\n" +
@@ -623,35 +764,41 @@ func file_scheduling_v1_clinic_proto_rawDescGZIP() []byte {
 }
 
 var file_scheduling_v1_clinic_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_scheduling_v1_clinic_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_scheduling_v1_clinic_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_scheduling_v1_clinic_proto_goTypes = []any{
 	(DayStatus)(0),                 // 0: scheduling.v1.DayStatus
 	(Weekday)(0),                   // 1: scheduling.v1.Weekday
-	(*ListClinicDaysRequest)(nil),  // 2: scheduling.v1.ListClinicDaysRequest
-	(*ListClinicDaysResponse)(nil), // 3: scheduling.v1.ListClinicDaysResponse
-	(*ClinicDay)(nil),              // 4: scheduling.v1.ClinicDay
-	(*CreateClinicRequest)(nil),    // 5: scheduling.v1.CreateClinicRequest
-	(*CreateClinicResponse)(nil),   // 6: scheduling.v1.CreateClinicResponse
-	(*SetWeeklyHoursRequest)(nil),  // 7: scheduling.v1.SetWeeklyHoursRequest
-	(*SetWeeklyHoursResponse)(nil), // 8: scheduling.v1.SetWeeklyHoursResponse
-	(*OpeningHours)(nil),           // 9: scheduling.v1.OpeningHours
+	(*ListClinicsRequest)(nil),     // 2: scheduling.v1.ListClinicsRequest
+	(*ListClinicsResponse)(nil),    // 3: scheduling.v1.ListClinicsResponse
+	(*ClinicSummary)(nil),          // 4: scheduling.v1.ClinicSummary
+	(*ListClinicDaysRequest)(nil),  // 5: scheduling.v1.ListClinicDaysRequest
+	(*ListClinicDaysResponse)(nil), // 6: scheduling.v1.ListClinicDaysResponse
+	(*ClinicDay)(nil),              // 7: scheduling.v1.ClinicDay
+	(*CreateClinicRequest)(nil),    // 8: scheduling.v1.CreateClinicRequest
+	(*CreateClinicResponse)(nil),   // 9: scheduling.v1.CreateClinicResponse
+	(*SetWeeklyHoursRequest)(nil),  // 10: scheduling.v1.SetWeeklyHoursRequest
+	(*SetWeeklyHoursResponse)(nil), // 11: scheduling.v1.SetWeeklyHoursResponse
+	(*OpeningHours)(nil),           // 12: scheduling.v1.OpeningHours
 }
 var file_scheduling_v1_clinic_proto_depIdxs = []int32{
-	4, // 0: scheduling.v1.ListClinicDaysResponse.days:type_name -> scheduling.v1.ClinicDay
-	0, // 1: scheduling.v1.ClinicDay.status:type_name -> scheduling.v1.DayStatus
-	9, // 2: scheduling.v1.SetWeeklyHoursRequest.hours:type_name -> scheduling.v1.OpeningHours
-	1, // 3: scheduling.v1.OpeningHours.weekday:type_name -> scheduling.v1.Weekday
-	2, // 4: scheduling.v1.ClinicQueryService.ListClinicDays:input_type -> scheduling.v1.ListClinicDaysRequest
-	5, // 5: scheduling.v1.ClinicCommandService.CreateClinic:input_type -> scheduling.v1.CreateClinicRequest
-	7, // 6: scheduling.v1.ClinicCommandService.SetWeeklyHours:input_type -> scheduling.v1.SetWeeklyHoursRequest
-	3, // 7: scheduling.v1.ClinicQueryService.ListClinicDays:output_type -> scheduling.v1.ListClinicDaysResponse
-	6, // 8: scheduling.v1.ClinicCommandService.CreateClinic:output_type -> scheduling.v1.CreateClinicResponse
-	8, // 9: scheduling.v1.ClinicCommandService.SetWeeklyHours:output_type -> scheduling.v1.SetWeeklyHoursResponse
-	7, // [7:10] is the sub-list for method output_type
-	4, // [4:7] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	4,  // 0: scheduling.v1.ListClinicsResponse.clinics:type_name -> scheduling.v1.ClinicSummary
+	7,  // 1: scheduling.v1.ListClinicDaysResponse.days:type_name -> scheduling.v1.ClinicDay
+	0,  // 2: scheduling.v1.ClinicDay.status:type_name -> scheduling.v1.DayStatus
+	12, // 3: scheduling.v1.SetWeeklyHoursRequest.hours:type_name -> scheduling.v1.OpeningHours
+	1,  // 4: scheduling.v1.OpeningHours.weekday:type_name -> scheduling.v1.Weekday
+	2,  // 5: scheduling.v1.ClinicQueryService.ListClinics:input_type -> scheduling.v1.ListClinicsRequest
+	5,  // 6: scheduling.v1.ClinicQueryService.ListClinicDays:input_type -> scheduling.v1.ListClinicDaysRequest
+	8,  // 7: scheduling.v1.ClinicCommandService.CreateClinic:input_type -> scheduling.v1.CreateClinicRequest
+	10, // 8: scheduling.v1.ClinicCommandService.SetWeeklyHours:input_type -> scheduling.v1.SetWeeklyHoursRequest
+	3,  // 9: scheduling.v1.ClinicQueryService.ListClinics:output_type -> scheduling.v1.ListClinicsResponse
+	6,  // 10: scheduling.v1.ClinicQueryService.ListClinicDays:output_type -> scheduling.v1.ListClinicDaysResponse
+	9,  // 11: scheduling.v1.ClinicCommandService.CreateClinic:output_type -> scheduling.v1.CreateClinicResponse
+	11, // 12: scheduling.v1.ClinicCommandService.SetWeeklyHours:output_type -> scheduling.v1.SetWeeklyHoursResponse
+	9,  // [9:13] is the sub-list for method output_type
+	5,  // [5:9] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_scheduling_v1_clinic_proto_init() }
@@ -665,7 +812,7 @@ func file_scheduling_v1_clinic_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_scheduling_v1_clinic_proto_rawDesc), len(file_scheduling_v1_clinic_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   8,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

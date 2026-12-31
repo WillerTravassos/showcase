@@ -13,6 +13,11 @@ SELECT version, state
 FROM clinic
 WHERE id = $1;
 
+-- name: ListClinics :many
+SELECT id, (state ->> 'name')::text AS name
+FROM clinic
+ORDER BY name, id;
+
 -- name: SaveClinic :exec
 INSERT INTO clinic (id, version, state)
 VALUES ($1, $2, $3)

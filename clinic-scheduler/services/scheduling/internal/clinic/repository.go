@@ -50,6 +50,27 @@ func (r *Repository) Find(ctx context.Context, id ID) (*Clinic, error) {
 	return c, nil
 }
 
+// Summary is what identifies a clinic to a patient.
+type Summary struct {
+	ID   ID
+	Name string
+}
+
+// List returns every clinic, in name order, from the projection.
+func (r *Repository) List(ctx context.Context) ([]Summary, error) {
+	rows, err := db.New(r.pool).ListClinics(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list clinics: %w", err)
+	}
+
+	clinics := make([]Summary, 0, len(rows))
+	for _, row := range rows {
+		clinics = append(clinics, Summary{ID: ID(row.ID), Name: row.Name})
+	}
+
+	return clinics, nil
+}
+
 // Load returns the clinic for changing, from its events. It returns [ErrNotFound] when
 // there is none.
 func (r *Repository) Load(ctx context.Context, id ID) (*Clinic, error) {

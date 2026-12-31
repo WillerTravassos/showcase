@@ -36,6 +36,11 @@ func LookAtBookableDays(ctx context.Context, clinic string) ([]string, error) {
 		return nil, fmt.Errorf("look at the bookable days of %s: status %d", clinic, page.Status)
 	}
 
+	return bookableDays(page), nil
+}
+
+// bookableDays returns the days page shows as bookable, in page order.
+func bookableDays(page *http.Page) []string {
 	var days []string
 
 	// Each day is a list item: its date in a time element, then the word that says whether
@@ -47,7 +52,7 @@ func LookAtBookableDays(ctx context.Context, clinic string) ([]string, error) {
 		}
 	})
 
-	return days, nil
+	return days
 }
 
 // OpenClinic opens the page of clinic, in English, whether or not the clinic exists.

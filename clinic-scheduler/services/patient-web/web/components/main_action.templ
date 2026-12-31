@@ -1,0 +1,12 @@
+package components
+
+import "github.com/nicksnyder/go-i18n/v2/i18n"
+
+// MainAction renders the link to a page's main action (ADR 0019), named by the message
+// labelID.
+templ MainAction(l *i18n.Localizer, href, labelID string) {
+	<a
+		class="flex min-h-12 items-center self-start rounded-xl bg-primary px-6 py-3 font-semibold text-on-primary"
+		href={ href }
+	>{ Message(l, labelID) }</a>
+}
