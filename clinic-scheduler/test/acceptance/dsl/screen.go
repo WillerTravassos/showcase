@@ -1,6 +1,12 @@
 package dsl
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+	"slices"
+
+	"github.com/WillerTravassos/showcase/clinic-scheduler/test/acceptance/driver/browser"
+)
 
 // Screen is the width of a patient's screen in CSS pixels.
 type Screen int64
@@ -65,4 +71,55 @@ func (p *PatientOnDevice) Fit(screen Screen) (*Fit, error) {
 	}
 
 	return fit, nil
+}
+
+// DaysCutOff returns each text of the clinic's days (a weekday, a date, or whether the day
+// can be booked) that spills out of its tile, or whose tile the patient does not see in
+// full without scrolling sideways. It fails when the page shows no days.
+func (p *PatientOnDevice) DaysCutOff(screen Screen) ([]string, error) {
+	const dayTexts = "main li span"
+
+	tiles, err := p.session.Spans("main li")
+	if err != nil {
+		return nil, fmt.Errorf("measure the days: %w", err)
+	}
+
+	texts, err := p.session.Spans(dayTexts)
+	if err != nil {
+		return nil, fmt.Errorf("measure the texts of the days: %w", err)
+	}
+
+	if len(tiles) == 0 || len(texts) == 0 {
+		return nil, errors.New("measure the days: the page shows no days")
+	}
+
+	onScreen := slices.DeleteFunc(tiles, func(tile browser.Span) bool {
+		return tile.Left < 0 || tile.Right > float64(screen)
+	})
+
+	elements, err := p.session.Elements(dayTexts)
+	if err != nil {
+		return nil, fmt.Errorf("read the texts of the days: %w", err)
+	}
+
+	if len(elements) != len(texts) {
+		return nil, errors.New("read the texts of the days: the page changed while measured")
+	}
+
+	var cutOff []string
+
+	for i, text := range texts {
+		if !slices.ContainsFunc(onScreen, func(tile browser.Span) bool { return within(text, tile) }) {
+			cutOff = append(cutOff, elements[i].Text)
+		}
+	}
+
+	return cutOff, nil
+}
+
+// within reports whether inner has a size and lies entirely inside outer.
+func within(inner, outer browser.Span) bool {
+	return inner.Left < inner.Right && inner.Top < inner.Bottom &&
+		inner.Left >= outer.Left && inner.Right <= outer.Right &&
+		inner.Top >= outer.Top && inner.Bottom <= outer.Bottom
 }

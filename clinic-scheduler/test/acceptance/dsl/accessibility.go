@@ -13,9 +13,19 @@ import (
 // violation found, for example
 // "color-contrast (serious): Elements must meet minimum color contrast ratio thresholds: button".
 func CheckPatientPortalHomeAccessibility(ctx context.Context, theme Theme) ([]string, error) {
-	violations, err := browser.AccessibilityViolations(ctx, patientPortalURL, string(theme))
+	return checkAccessibility(ctx, patientPortalURL, theme)
+}
+
+// CheckClinicAccessibility does what CheckPatientPortalHomeAccessibility does, on the page
+// of clinic.
+func CheckClinicAccessibility(ctx context.Context, clinic string, theme Theme) ([]string, error) {
+	return checkAccessibility(ctx, patientPortalURL+"clinics/"+clinic, theme)
+}
+
+func checkAccessibility(ctx context.Context, url string, theme Theme) ([]string, error) {
+	violations, err := browser.AccessibilityViolations(ctx, url, string(theme))
 	if err != nil {
-		return nil, fmt.Errorf("check the patient portal home page in the %s theme: %w", theme, err)
+		return nil, fmt.Errorf("check %s in the %s theme: %w", url, theme, err)
 	}
 
 	described := make([]string, 0, len(violations))

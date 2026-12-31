@@ -83,6 +83,15 @@ func (p *PatientOnDevice) OpenHome() (*FirstPaint, error) {
 	return p.shown()
 }
 
+// OpenClinic opens the page of clinic and returns how it looks.
+func (p *PatientOnDevice) OpenClinic(clinic string) (*FirstPaint, error) {
+	if err := p.session.Open(patientPortalURL + "clinics/" + clinic); err != nil {
+		return nil, fmt.Errorf("open the page of %s: %w", clinic, err)
+	}
+
+	return p.shown()
+}
+
 // PickTheme presses the switch to the theme on the page the patient is on, and returns
 // how the page the portal shows next looks. It fails when the page has no such switch.
 func (p *PatientOnDevice) PickTheme(theme Theme) (*FirstPaint, error) {
